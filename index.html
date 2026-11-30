@@ -1,0 +1,3953 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>إنشاء إقرار جمركي بصيغة XML - مكتب أحمد ماهر</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0e2c59;
+    --navy-dark: #091e3e;
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #d8e0ea;
+    --blue-tint: #eef5ff;
+    --blue-text: #2563eb;
+    --green-tint: #dcfce7;
+    --green-text: #15803d;
+    --amber-tint: #fef3c7;
+    --amber-text: #b45309;
+    --orange-btn: #f59e0b;
+    --red: #dc2626;
+    --red-tint: #fee2e2;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    padding-bottom: 96px;
+    min-height: 100vh;
+  }
+
+  .top-bar {
+    background-color: var(--navy);
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(14, 44, 89, 0.18);
+  }
+
+  .top-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+
+  .top-sub {
+    font-size: 10.5px;
+    color: #93c5fd;
+    display: block;
+  }
+
+  .top-action-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .top-action-btn:hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  .top-action-btn:active {
+    transform: scale(0.97);
+  }
+
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  .section-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(14, 44, 89, 0.05);
+    border: 1px solid #edf2f7;
+  }
+
+  .section-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 14px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field-box {
+    position: relative;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .field-box:focus-within {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(14, 44, 89, 0.07);
+  }
+
+  .field-box.field-err {
+    border-color: var(--red);
+    background: #fffafa;
+  }
+
+  .field-box label {
+    position: absolute;
+    top: -9px;
+    right: 12px;
+    background: #fff;
+    padding: 0 5px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .field-box input, .field-box select {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    background: transparent;
+    text-align: center;
+  }
+
+  .field-icon {
+    color: var(--muted);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .calc-btn {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 7px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--navy);
+    font-weight: 800;
+    transition: background 0.15s;
+  }
+
+  .calc-btn:hover {
+    background: #e2e8f0;
+  }
+
+  .validation-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin: 6px 0 12px 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .valid-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--green-text);
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .valid-badge.warn {
+    color: #b45309;
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  .valid-badge.err {
+    color: var(--red);
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .audit-panel {
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    line-height: 1.65;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+  }
+
+  .audit-panel.ok {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #14532d;
+  }
+
+  .audit-panel.warn {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #78350f;
+  }
+
+  .audit-panel.err {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #7f1d1d;
+  }
+
+  .audit-list {
+    margin-top: 6px;
+    padding-right: 18px;
+  }
+
+  .audit-list li {
+    margin-bottom: 3px;
+    cursor: pointer;
+  }
+
+  .audit-list li:hover {
+    text-decoration: underline;
+  }
+
+  .pill-btn {
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .pill-btn:hover {
+    background: #f8fafc;
+  }
+
+  .pill-btn:active {
+    transform: scale(0.98);
+  }
+
+  .pill-btn.blue-tint {
+    background: var(--blue-tint);
+    border-color: #bfdbfe;
+    color: var(--blue-text);
+  }
+
+  .pill-btn.green-tint {
+    background: var(--green-tint);
+    border-color: #bbf7d0;
+    color: var(--green-text);
+  }
+
+  .pill-btn.amber-tint {
+    background: var(--amber-tint);
+    border-color: #fde68a;
+    color: var(--amber-text);
+  }
+
+  .action-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 520px) {
+    .action-row-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .action-row-3 .pill-btn {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+
+  .view-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    background: #f8fafc;
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .view-tab {
+    border: none;
+    background: transparent;
+    padding: 7px 6px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+
+  .view-tab.active {
+    background: var(--blue-tint);
+    color: var(--blue-text);
+  }
+
+  .view-tab.quick-jump {
+    background: var(--green-tint);
+    color: var(--green-text);
+  }
+
+  .smart-banner {
+    display: none;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    line-height: 1.55;
+  }
+
+  .smart-banner.error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border-radius: 12px;
+    padding-bottom: 6px;
+  }
+
+  .table-scroll::-webkit-scrollbar {
+    height: 7px;
+  }
+  .table-scroll::-webkit-scrollbar-thumb {
+    background: #64748b;
+    border-radius: 999px;
+  }
+
+  .items-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    min-width: 1320px;
+  }
+
+  .items-table th {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px 6px;
+    white-space: nowrap;
+  }
+
+  .items-table td {
+    padding: 4px 4px;
+    vertical-align: middle;
+    text-align: center;
+  }
+
+  .row-has-error {
+    background: #fef2f2;
+    border-radius: 12px;
+  }
+
+  .row-has-warn {
+    background: #fffbeb;
+    border-radius: 12px;
+  }
+
+  .cell-pill {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    background: #fff;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .cell-pill.input-err {
+    border-color: var(--red);
+    background: #fff5f5;
+  }
+
+  .cell-pill.input-warn {
+    border-color: #d97706;
+    background: #fffdf5;
+  }
+
+  .cell-pill:focus {
+    border-color: var(--navy);
+    background: #f8fafc;
+  }
+
+  .cell-pill.desc-input {
+    min-width: 215px;
+    text-align: right;
+  }
+
+  .cell-pill.num-input {
+    min-width: 95px;
+    direction: ltr;
+  }
+
+  .cell-pill.sm-input {
+    min-width: 74px;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .status-chip.ok {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .status-chip.warn {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  .status-chip.err {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .tag-badge {
+    display: inline-block;
+    background: #eef2ff;
+    color: var(--navy);
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .cell-with-help {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .q-badge {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #334155;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .del-row-btn {
+    background: #fee2e2;
+    color: var(--red);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+
+  .del-row-btn:hover {
+    background: #fecaca;
+  }
+
+  .cards-list {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .item-slide-card {
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    background: #fafcff;
+  }
+
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .info-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .big-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 16px;
+    border: none;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    transition: 0.2s;
+  }
+
+  .big-btn:active {
+    transform: scale(0.99);
+  }
+
+  .big-btn.xml-btn {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(14, 44, 89, 0.2);
+  }
+
+  .big-btn.xml-btn:hover {
+    background: var(--navy-dark);
+  }
+
+  .big-btn.orange-btn {
+    background: var(--orange-btn);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+  }
+
+  .big-btn.orange-btn:hover {
+    filter: brightness(0.97);
+  }
+
+  .big-btn.bio-btn {
+    background: linear-gradient(135deg, #0f766e 0%, #0e7490 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(14, 116, 144, 0.25);
+  }
+
+  .big-btn.bio-btn:hover {
+    filter: brightness(1.04);
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 6px 0 8px 0;
+    z-index: 100;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+
+  .nav-item.active {
+    color: var(--navy);
+  }
+
+  .nav-icon-pill {
+    padding: 3px 14px;
+    border-radius: 999px;
+    font-size: 16px;
+  }
+
+  .nav-item.active .nav-icon-pill {
+    background: #e0e7ff;
+    color: var(--navy);
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 540px;
+    padding: 18px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--navy);
+    text-align: center;
+  }
+
+  .tab-section {
+    display: none;
+  }
+  .tab-section.active {
+    display: block;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 520px) {
+    .summary-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stat-tile {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  .stat-tile .k {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .stat-tile .v {
+    font-size: 15px;
+    color: var(--navy);
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  /* Auth & Biometric Styles */
+  #authOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #091e3e 0%, #0e2c59 55%, #1d4ed8 100%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+
+  #authOverlay.hidden {
+    display: none;
+  }
+
+  .auth-card {
+    background: #ffffff;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 440px;
+    padding: 22px 20px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .auth-brand {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .auth-logo-badge {
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+    background: #ecfeff;
+    color: #0e7490;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    border: 1.5px solid #a5f3fc;
+  }
+
+  .auth-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .auth-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .auth-error {
+    display: none;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-align: center;
+    line-height: 1.55;
+  }
+
+  .bio-status-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 11.5px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .bio-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+
+  .bio-badge.ready {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .bio-badge.unavail {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  .session-strip {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(14, 44, 89, 0.04);
+  }
+
+  .session-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .role-pill {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  .role-pill.admin {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .role-pill.user {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  .quota-pill {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .quota-pill.limit-warn {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .session-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--navy);
+    border-radius: 10px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+  }
+
+  .mini-btn:hover {
+    background: #eef5ff;
+    border-color: #bfdbfe;
+  }
+
+  .mini-btn.teal {
+    background: #ecfeff;
+    color: #0e7490;
+    border-color: #a5f3fc;
+  }
+
+  .mini-btn.danger {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  .user-item-card {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    background: #f8fafc;
+    margin-bottom: 8px;
+  }
+
+  .user-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .user-item-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول والبصمة -->
+<div id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-logo-badge">🫆</div>
+      <div class="auth-title">فتح قفل النظام بالبصمة أو الدخول</div>
+      <div class="auth-sub">مكتب أحمد ماهر للتخليص والتوكيلات التجارية — تحويل XML لأسيكودا</div>
+    </div>
+
+    <div class="bio-status-box" id="biometricAuthBox">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+        <strong>🫆 البصمة الحيوية (WebAuthn)</strong>
+        <span class="bio-badge" id="bioSupportBadge">جارٍ الفحص...</span>
+      </div>
+      <div id="bioStatusText">يمكنك فتح القفل مباشرة ببصمة الإصبع إذا قمت بتفعيلها مسبقاً على هذا الجهاز.</div>
+    </div>
+
+    <button type="button" class="big-btn bio-btn" id="btnBiometricUnlock" onclick="unlockWithBiometric()">
+      <span>🫆</span>
+      <span>فتح القفل ببصمة الإصبع</span>
+    </button>
+
+    <div class="auth-error" id="loginErrorBox"></div>
+
+    <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+      <div class="field-box" style="margin-bottom:12px;">
+        <label>اسم المستخدم</label>
+        <span class="field-icon">👤</span>
+        <input type="text" id="loginUsername" autocomplete="username" placeholder="أدخل اسم المستخدم" required style="text-align:center; direction:ltr;">
+      </div>
+
+      <div class="field-box" style="margin-bottom:14px;">
+        <label>كلمة المرور</label>
+        <span class="field-icon">🔑</span>
+        <input type="password" id="loginPassword" autocomplete="current-password" placeholder="أدخل كلمة المرور" required style="text-align:center; direction:ltr;">
+      </div>
+
+      <button type="submit" class="big-btn xml-btn" style="margin-bottom:8px;">
+        <span>🔓</span>
+        <span>دخول إلى النظام</span>
+      </button>
+    </form>
+
+    <div style="font-size:11px; color:var(--muted); text-align:center; line-height:1.6;">
+      تعمل بصمة الإصبع عبر مستشعر الجهاز (Android / iOS / Windows Hello) وتُربط بحسابك بعد تسجيل الدخول أو من شريط الجلسة.
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إدارة المستخدمين (للمستخدم الرئيسي فقط) -->
+<div class="modal-overlay" id="usersAdminModal">
+  <div class="modal-card" style="max-width:640px;">
+    <div class="modal-title">👥 إدارة المستخدمين وصلاحيات تحويل XML</div>
+
+    <div style="background:#f8fafc; border:1px solid var(--border); border-radius:16px; padding:12px; margin-bottom:14px;">
+      <div style="font-size:13px; font-weight:800; color:var(--navy); margin-bottom:10px;">➕ إنشاء مستخدم جديد وتحديد فترة السماح</div>
+      <div class="grid-2">
+        <div class="field-box">
+          <label>اسم المستخدم</label>
+          <input type="text" id="newUserName" placeholder="مثال: user1" style="direction:ltr;">
+        </div>
+        <div class="field-box">
+          <label>كلمة المرور</label>
+          <input type="text" id="newUserPass" placeholder="كلمة المرور" style="direction:ltr;">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <div class="field-box">
+          <label>الاسم الظاهر</label>
+          <input type="text" id="newUserDisplayName" placeholder="مثال: موظف التخليص" style="text-align:right;">
+        </div>
+        <div class="field-box">
+          <label>الحد المسموح لتحويل XML (0 = غير محدود)</label>
+          <input type="number" id="newUserMaxXml" value="5" min="0" step="1">
+        </div>
+      </div>
+      <button class="pill-btn green-tint" style="margin-top:10px;" onclick="createNewUserAccount()">
+        <span>✅</span>
+        <span>إضافة المستخدم وحفظ فترة السماح</span>
+      </button>
+    </div>
+
+    <div style="font-size:13px; font-weight:800; color:var(--navy); margin-bottom:8px;">📋 قائمة المستخدمين الحاليين</div>
+    <div id="usersAdminList"></div>
+
+    <button class="pill-btn" style="margin-top:12px;" onclick="document.getElementById('usersAdminModal').classList.remove('show')">إغلاق</button>
+  </div>
+</div>
+
+<!-- نافذة تعديل بيانات المستخدم الحالي والبصمة -->
+<div class="modal-overlay" id="profileEditModal">
+  <div class="modal-card" style="max-width:460px;">
+    <div class="modal-title">✏️ تعديل بيانات المستخدم والبصمة</div>
+    <div class="field-box" style="margin-bottom:12px;">
+      <label>اسم المستخدم</label>
+      <input type="text" id="editProfileUsername" style="direction:ltr;">
+    </div>
+    <div class="field-box" style="margin-bottom:12px;">
+      <label>الاسم الظاهر</label>
+      <input type="text" id="editProfileDisplayName" style="text-align:right;">
+    </div>
+    <div class="field-box" style="margin-bottom:14px;">
+      <label>كلمة المرور الجديدة</label>
+      <input type="text" id="editProfilePassword" style="direction:ltr;">
+    </div>
+
+    <div class="bio-status-box" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+        <strong>🫆 حالة البصمة لهذا الحساب</strong>
+        <span class="bio-badge" id="modalBioStateBadge">غير مفعّلة</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="mini-btn teal" onclick="registerBiometricForCurrentUser()">🫆 تفعيل بصمة الإصبع</button>
+        <button type="button" class="mini-btn danger" onclick="removeBiometricForCurrentUser()">🗑️ إلغاء البصمة</button>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="pill-btn blue-tint" onclick="saveCurrentUserProfile()">💾 حفظ التعديلات</button>
+      <button class="pill-btn" onclick="document.getElementById('profileEditModal').classList.remove('show')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<header class="top-bar">
+  <button class="top-action-btn" onclick="exportToExcel()">
+    <span>📊</span>
+    <span>تصدير Excel</span>
+  </button>
+  <div style="text-align:center;">
+    <div class="top-title">إنشاء إقرار جمركي بصيغة XML</div>
+    <span class="top-sub">مكتب أحمد ماهر للتخليص والتوكيلات التجارية</span>
+  </div>
+  <button class="top-action-btn" onclick="openMappingModal()">
+    <span>⚙️</span>
+    <span>الأعمدة</span>
+  </button>
+</header>
+
+<div class="container">
+
+  <!-- شريط الجلسة والصلاحيات والبصمة -->
+  <div class="session-strip" id="sessionStrip">
+    <div class="session-info">
+      <span>👤 <strong id="activeUserLabel">-</strong></span>
+      <span class="role-pill user" id="activeRoleBadge">مستخدم</span>
+      <span class="quota-pill" id="activeQuotaBadge">تحويلات XML: 0 / غير محدود</span>
+    </div>
+    <div class="session-actions">
+      <button class="mini-btn teal" id="btnToggleBioProfile" onclick="registerBiometricForCurrentUser()">🫆 تفعيل البصمة</button>
+      <button class="mini-btn" onclick="openProfileEditModal()">✏️ تعديل بياناتي</button>
+      <button class="mini-btn" id="btnManageUsers" onclick="openUsersAdminModal()" style="display:none;">👥 إدارة المستخدمين</button>
+      <button class="mini-btn danger" onclick="logoutCurrentUser()">🔒 قفل / خروج</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: الإقرار الجمركي -->
+  <div id="tab-declaration" class="tab-section active">
+
+    <!-- البيانات العامة للبيان -->
+    <div class="section-card">
+      <div class="section-title">البيانات العامة للبيان</div>
+
+      <div class="grid-2">
+        <div class="field-box" id="box-officeCode">
+          <label>رمز الدائرة الجمركية (1)</label>
+          <input type="text" id="officeCode" list="customsOfficesDatalist" value="1201" placeholder="مثال: 1201" oninput="this.value = this.value.trim(); runAsycudaAudit();">
+        </div>
+        <div class="field-box" id="box-declarationType">
+          <label>رمز نوع البيان</label>
+          <input type="text" id="declarationType" list="declarationTypesDatalist" value="IM4" placeholder="مثال: IM4" oninput="this.value = this.value.toUpperCase().trim(); runAsycudaAudit();">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-box" id="box-manifestNo">
+          <label>رقم المنافيست (5)</label>
+          <span class="field-icon">#</span>
+          <input type="text" id="manifestNo" value="OS1" placeholder="مثال: OS1" oninput="runAsycudaAudit()">
+        </div>
+        <div class="field-box" id="box-refNo">
+          <label>رقم المرجع (7)</label>
+          <input type="text" id="refNo" placeholder="مثال: 2026" oninput="runAsycudaAudit()">
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:4px;">
+        <div class="field-box" id="box-headerTotalPkgs">
+          <label>إجمالي عدد الطرود (6)</label>
+          <input type="number" id="headerTotalPkgs" value="0" oninput="checkTotalsValidation()">
+          <button class="calc-btn" title="مزامنة من الجدول" onclick="syncHeaderTotals()">🧮</button>
+        </div>
+        <div class="field-box" id="box-headerTotalVal">
+          <label>إجمالي قيمة الفاتورة (22)</label>
+          <span class="field-icon" style="font-weight:800;">$</span>
+          <input type="number" id="headerTotalVal" value="0.00" step="0.01" oninput="checkTotalsValidation()">
+          <button class="calc-btn" title="مزامنة من الجدول" onclick="syncHeaderTotals()">🧮</button>
+        </div>
+      </div>
+
+      <div class="validation-row">
+        <div class="valid-badge" id="pkgValidBadge">✅ الإجمالي صحيح (0)</div>
+        <div class="valid-badge" id="valValidBadge">✅ الإجمالي صحيح (0.00)</div>
+        <div class="valid-badge" id="auditStatusBadge">🛡️ فحص أسيكودا: جاهز</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-box" id="box-importerNo">
+          <label>رقم المستورد / المرسل إليه (8)</label>
+          <input type="text" id="importerNo" value="0189086" placeholder="رقم المستورد" oninput="runAsycudaAudit()">
+          <span class="field-icon">🔍</span>
+        </div>
+        <div class="field-box" id="box-declarantNo">
+          <label>رقم المصرح / المخلص (14)</label>
+          <input type="text" id="declarantNo" value="0165213" placeholder="رقم المصرح" oninput="runAsycudaAudit()">
+          <span class="field-icon">🔍</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-box" id="box-consigneeName">
+          <label>اسم المستورد / المرسل إليه</label>
+          <input type="text" id="consigneeName" value="عبدالملك اسعد علي احمد دحبيل&#10;عبدالملك دحبيل للاستيراد&#10;استيراد ( مواد بناء )&#10;أمانة العاصمة - بير عبيد" style="text-align:right;" placeholder="اسم المستورد" oninput="runAsycudaAudit()">
+        </div>
+        <div class="field-box" id="box-declarantName">
+          <label>اسم المصرح / المخلص</label>
+          <input type="text" id="declarantName" value="احمد عبد المجيد  محمد ماهر&#10;احمد عبدالمجيد محمد ماهر" style="text-align:right;" placeholder="اسم المصرح" oninput="runAsycudaAudit()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-box">
+          <label>رقم مرجع المصرح (Declarant Ref)</label>
+          <input type="text" id="declarantRefNo" value="0118" placeholder="مثال: 0118" oninput="runAsycudaAudit()">
+        </div>
+        <div class="field-box">
+          <label>طريقة الدفع (Mode of Payment)</label>
+          <input type="text" id="paymentMode" value="نقدا " placeholder="مثال: نقدا">
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div class="field-box" id="box-exportCountryCode">
+          <label>بلد التصدير (15)</label>
+          <input type="text" id="exportCountryCode" list="worldCountriesDatalist" value="ET" placeholder="مثال: ET" oninput="this.value = this.value.toUpperCase(); runAsycudaAudit();">
+        </div>
+        <div class="field-box" id="box-originCountryCode">
+          <label>بلد المنشأ (16)</label>
+          <input type="text" id="originCountryCode" list="worldCountriesDatalist" value="ET" placeholder="مثال: ET" oninput="this.value = this.value.toUpperCase(); runAsycudaAudit();">
+        </div>
+        <div class="field-box" id="box-destinationCountryCode">
+          <label>بلد المقصد (17)</label>
+          <input type="text" id="destinationCountryCode" list="worldCountriesDatalist" value="YE" placeholder="مثال: YE" oninput="this.value = this.value.toUpperCase(); runAsycudaAudit();">
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div class="field-box">
+          <label>هوية وسيلة النقل (18/21)</label>
+          <input type="text" id="transportId" placeholder="رقم الشاحنة/الباخرة">
+        </div>
+        <div class="field-box" id="box-transportNat">
+          <label>جنسية وسيلة النقل</label>
+          <input type="text" id="transportNat" list="worldCountriesDatalist" value="YE" placeholder="مثال: YE" oninput="this.value = this.value.toUpperCase(); runAsycudaAudit();">
+        </div>
+        <div class="field-box">
+          <label>شروط التسليم (20)</label>
+          <select id="deliveryTerms">
+            <option value="CIF" selected>CIF - التكلفة والتأمين والشحن</option>
+            <option value="FOB">FOB - التسليم على ظهر السفينة</option>
+            <option value="CFR">CFR - التكلفة وأجرة الشحن</option>
+            <option value="EXW">EXW - تسليم أرض المصنع</option>
+            <option value="CIP">CIP - النقل والتأمين مدفوعان</option>
+            <option value="CPT">CPT - النقل مدفوع إلى</option>
+            <option value="DDP">DDP - خالص الرسوم</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-box">
+          <label>العملة (22)</label>
+          <select id="declCurrency" onchange="syncCurrencyFromDecl()">
+            <option value="USD" selected>USD - دولار أمريكي</option>
+            <option value="SAR">SAR - ريال سعودي</option>
+            <option value="AED">AED - درهم إماراتي</option>
+            <option value="EUR">EUR - يورو</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label>منفذ الدخول (Border_office)</label>
+          <select id="borderOfficeCode">
+            <option value="0406" data-name="جمرك المنطقة الحرة" selected>0406 - جمرك المنطقة الحرة</option>
+            <option value="1201" data-name="مكتب جمارك ورقابة ذمار">1201 - مكتب جمارك ورقابة ذمار</option>
+            <option value="0304" data-name="مكتب جمارك و رقابة صنعاء">0304 - مكتب جمارك و رقابة صنعاء</option>
+            <option value="0309" data-name="مركز نهم الجمركي">0309 - مركز نهم الجمركي</option>
+            <option value="0401" data-name="جمرك ميناء عدن">0401 - جمرك ميناء عدن</option>
+            <option value="0507" data-name="مركز الراهدة الجمركي">0507 - مركز الراهدة الجمركي</option>
+            <option value="0602" data-name="جمرك ميناء المكلا">0602 - جمرك ميناء المكلا</option>
+            <option value="0702" data-name="جمرك ميناء الحديدة">0702 - جمرك ميناء الحديدة</option>
+            <option value="0706" data-name="جمرك ميناء الصليف">0706 - جمرك ميناء الصليف</option>
+            <option value="1402" data-name="جمرك شحن">1402 - جمرك شحن</option>
+            <option value="1605" data-name="مركز جمارك عفار">1605 - مركز جمارك عفار</option>
+            <option value="1903" data-name="مركز الحزم الجمركي">1903 - مركز الحزم الجمركي</option>
+            <option value="6602" data-name="جمرك الوديعة">6602 - جمرك الوديعة</option>
+            <option value="0710" data-name="مركز الجاد الجمركي">0710 - مركز الجاد الجمركي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:10px; gap:8px;">
+        <div class="field-box" id="box-declExchangeRate">
+          <label>معدل التحويل (23)</label>
+          <input type="number" id="declExchangeRate" value="250.50" step="0.01" oninput="syncRateFromDecl()">
+        </div>
+        <div class="field-box" id="box-entryMode">
+          <label>طريق الدخول (Mode)</label>
+          <input type="text" id="entryMode" value="10" placeholder="مثال: 10" oninput="runAsycudaAudit()">
+        </div>
+        <div class="field-box" id="box-inlandMode">
+          <label>النقل الداخلي (26)</label>
+          <input type="text" id="inlandMode" value="30" placeholder="مثال: 30" oninput="runAsycudaAudit()">
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:0; gap:8px;">
+        <div class="field-box" id="box-customsProcedure">
+          <label>الوضع الجمركي (37)</label>
+          <input type="text" id="customsProcedure" value="4000" placeholder="مثال: 4000" oninput="runAsycudaAudit()">
+        </div>
+        <div class="field-box" id="box-customsProcedure000">
+          <label>000</label>
+          <input type="text" id="customsProcedure000" value="000" placeholder="000" oninput="runAsycudaAudit()">
+        </div>
+        <div class="field-box">
+          <label>الاتفاقيات (36)</label>
+          <input type="text" id="preferenceCode" value="ELS" placeholder="مثال: ELS">
+        </div>
+      </div>
+    </div>
+
+    <!-- بيانات الأصناف -->
+    <div class="section-card">
+      <div class="section-title">بيانات الأصناف (<span id="itemsCountBadge">0</span>)</div>
+
+      <div class="grid-2">
+        <button class="pill-btn" onclick="addNewItemRow()">
+          <span style="font-size:16px; font-weight:800;">+</span>
+          <span>إضافة صنف</span>
+        </button>
+        <button class="pill-btn blue-tint" onclick="openHsHelper()">
+          <span>🕒</span>
+          <span>مساعدة الترميز والوسوم</span>
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <button class="pill-btn green-tint" onclick="autoFixAllItems()">
+          <span>🛠️</span>
+          <span>إصلاح تلقائي لبيانات أسيكودا</span>
+        </button>
+        <button class="pill-btn amber-tint" onclick="runAsycudaAudit(true)">
+          <span>🛡️</span>
+          <span>فحص جاهزية الاستيراد</span>
+        </button>
+      </div>
+
+      <div class="action-row-3">
+        <button class="pill-btn" onclick="downloadExcelTemplate()">
+          <span>⬇️</span>
+          <span>تصدير قالب</span>
+        </button>
+        <button class="pill-btn" onclick="document.getElementById('excelFileInput').click()">
+          <span>⬆️</span>
+          <span>استيراد Excel</span>
+        </button>
+        <button class="pill-btn" onclick="document.getElementById('xmlFileInput').click()">
+          <span>📄</span>
+          <span>استيراد XML</span>
+        </button>
+      </div>
+
+      <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelUpload(event)">
+      <input type="file" id="xmlFileInput" accept=".xml" style="display:none" onchange="handleXmlUpload(event)">
+
+      <div class="smart-banner" id="smartDetectionBanner"></div>
+
+      <div class="audit-panel ok" id="asycudaAuditPanel">
+        <div id="auditSummaryText"><strong>🛡️ فحص أسيكودا:</strong> جارٍ التحقق من البيانات...</div>
+        <ul class="audit-list" id="auditIssuesList" style="display:none;"></ul>
+      </div>
+
+      <div class="view-bar">
+        <button class="view-tab active" id="btnViewTable" onclick="switchItemsView('table')">
+          <span>▦</span>
+          <span>جدول</span>
+        </button>
+        <button class="view-tab" id="btnViewCards" onclick="switchItemsView('cards')">
+          <span>☰</span>
+          <span>شرائح</span>
+        </button>
+        <button class="view-tab quick-jump" onclick="quickJumpItem()">
+          <span>🔍</span>
+          <span>انتقال سريع</span>
+        </button>
+      </div>
+
+      <div class="table-scroll" id="tableViewContainer">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>رقم الصنف</th>
+              <th>حالة أسيكودا</th>
+              <th>الوصف</th>
+              <th>الماركة</th>
+              <th>عدد الطرود</th>
+              <th>نوع الطرد</th>
+              <th>الوزن القائم</th>
+              <th>الوزن الصافي</th>
+              <th>عدد الوحدات السعرية</th>
+              <th>نوع وحدة السعر</th>
+              <th>قيمة الصنف</th>
+              <th>بلد المنشأ</th>
+              <th>البند التعريفي</th>
+              <th>البركود</th>
+              <th>الوحدات الإضافية</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="cards-list" id="cardsViewContainer"></div>
+    </div>
+
+    <!-- إعدادات حفظ الملف -->
+    <div class="section-card">
+      <div class="section-title">إعدادات حفظ الملف</div>
+
+      <div class="field-box">
+        <label>اسم الملف</label>
+        <span class="field-icon">📄</span>
+        <input type="text" id="outputFileName" dir="ltr">
+        <button class="calc-btn" title="تحديث الاسم" onclick="resetDefaultFileName()">🔄</button>
+      </div>
+
+      <div class="info-note">
+        <span>ℹ️</span>
+        <span>سيتم إضافة امتداد <strong>.xml</strong> تلقائياً وترميز <strong>UTF-8</strong> المتوافق مع أسيكودا</span>
+      </div>
+      <div class="info-note">
+        <span>ℹ️</span>
+        <span>الأسماء المقترحة: <strong>إقرار_جمركي_المستورد_البضاعة</strong></span>
+      </div>
+    </div>
+
+    <button class="big-btn xml-btn" onclick="exportAsycudaXml()">
+      <span>⬇️</span>
+      <span>إنشاء وتنزيل ملف XML</span>
+    </button>
+
+    <button class="big-btn orange-btn" onclick="switchMainTab('calc')">
+      <span>🧮</span>
+      <span>احتساب الرسوم الجمركية</span>
+    </button>
+
+  </div>
+
+  <!-- TAB 2: القيمة -->
+  <div id="tab-valuation" class="tab-section">
+    <div class="section-card">
+      <div class="section-title">بيانات القيمة والعملة والشحن</div>
+      <div class="grid-2">
+        <div class="field-box">
+          <label>رمز العملة</label>
+          <select id="valCurrency" onchange="syncCurrencyFromVal()">
+            <option value="USD">USD - دولار أمريكي</option>
+            <option value="SAR">SAR - ريال سعودي</option>
+            <option value="AED">AED - درهم إماراتي</option>
+            <option value="EUR">EUR - يورو</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label>سعر الصرف (ريال يمني)</label>
+          <input type="number" id="valExchangeRate" value="250.50" step="0.01" oninput="syncRateFromVal()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-box">
+          <label>مصروفات الشحن</label>
+          <input type="number" id="valFreight" value="0" step="0.01" oninput="recalculateAll()">
+        </div>
+        <div class="field-box">
+          <label>التأمين ومصاريف أخرى</label>
+          <input type="number" id="valInsurance" value="0" step="0.01" oninput="recalculateAll()">
+        </div>
+      </div>
+
+      <div class="summary-grid" id="valuationStatsGrid">
+        <div class="stat-tile">
+          <div class="k">إجمالي قيمة الفاتورة</div>
+          <div class="v" id="statInvoiceForeign">0.00</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">إجمالي قيمة CIF الأجنبية</div>
+          <div class="v" id="statCifForeign">0.00</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">إجمالي قيمة CIF بالريال</div>
+          <div class="v" id="statCifLocal">0.00</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">إجمالي الوزن القائم / الصافي</div>
+          <div class="v" id="statWeights">0.0 / 0.0</div>
+        </div>
+      </div>
+
+      <div class="smart-banner" style="display:block; margin-top:10px;" id="valuationSummaryBox">
+        إجمالي قيمة CIF بالعملة الأجنبية: 0.00 | بالعملة المحلية: 0.00 ريال
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: الاحتساب -->
+  <div id="tab-calc" class="tab-section">
+    <div class="section-card">
+      <div class="section-title">تقدير الرسوم الجمركية والضرائب</div>
+      <div class="grid-2">
+        <div class="field-box">
+          <label>نسبة التعريفة الجمركية (%)</label>
+          <input type="number" id="calcCustomsPct" value="5" step="0.5" oninput="recalculateAll()">
+        </div>
+        <div class="field-box">
+          <label>ضريبة المبيعات (%)</label>
+          <input type="number" id="calcSalesTaxPct" value="5" step="0.5" oninput="recalculateAll()">
+        </div>
+      </div>
+      <div id="dutyBreakdownBox" style="line-height:2; font-size:13px; padding:8px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-declaration" onclick="switchMainTab('declaration')">
+    <div class="nav-icon-pill">📄</div>
+    <span>الإقرار الجمركي</span>
+  </button>
+  <button class="nav-item" id="nav-valuation" onclick="switchMainTab('valuation')">
+    <div class="nav-icon-pill">$</div>
+    <span>القيمة</span>
+  </button>
+  <button class="nav-item" id="nav-calc" onclick="switchMainTab('calc')">
+    <div class="nav-icon-pill">🧮</div>
+    <span>الاحتساب</span>
+  </button>
+</nav>
+
+<div class="modal-overlay" id="mappingModal">
+  <div class="modal-card">
+    <div class="modal-title">🔗 مطابقة أعمدة الإكسل المستوردة</div>
+    <div id="modalMappingFields" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+    <div style="margin-top:14px; display:flex; gap:8px;">
+      <button class="pill-btn blue-tint" onclick="applyManualMapping()">✅ تطبيق وتحديث الجدول</button>
+      <button class="pill-btn" onclick="document.getElementById('mappingModal').classList.remove('show')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="hsModal">
+  <div class="modal-card">
+    <div class="modal-title">🕒 دليل البنود والوسوم للوحدات الإضافية</div>
+    <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px; line-height:1.5;">
+      • إذا كان وسم البند <strong>وزن</strong> → يسترجع <strong>الوزن الصافي</strong>.<br>
+      • إذا كان وسم البند <strong>حبة</strong> → يسترجع <strong>عدد الوحدات السعرية</strong>.<br>
+      • إذا كان <strong>متر مربع</strong> أو <strong>مكعب</strong> أو أي وسم آخر → تبقى <strong>القيمة نفسها</strong>.
+    </p>
+    <input type="text" id="hsSearchInput" class="cell-pill" placeholder="ابحث بالبند أو الصنف أو الوسم..." oninput="filterHsList()" style="margin-bottom:10px;">
+    <div id="hsResultsList" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+    <button class="pill-btn" style="margin-top:12px;" onclick="document.getElementById('hsModal').classList.remove('show')">إغلاق</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="auditConfirmModal">
+  <div class="modal-card">
+    <div class="modal-title">⚠️ تنبيه قبل إنشاء ملف XML لأسيكودا</div>
+    <div id="auditModalContent" style="font-size:12.5px; line-height:1.7; color:var(--text);"></div>
+    <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="pill-btn green-tint" onclick="autoFixAllItems(true)">🛠️ إصلاح تلقائي ثم إنشاء XML</button>
+      <button class="pill-btn blue-tint" onclick="proceedXmlGeneration()">⬇️ متابعة وإنشاء XML كما هو</button>
+      <button class="pill-btn" onclick="document.getElementById('auditConfirmModal').classList.remove('show')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const HS_TAG_REGISTRY = {
+    '94035090': { tag: 'حبة', name: 'أثاث خشبي من النوع المستخدم في غرف النوم' },
+    '94036090': { tag: 'حبة', name: 'أثاث خشبي آخر (طاولات، خزائن)' },
+    '85414300': { tag: 'متر مربع', name: 'ألواح طاقة شمسية وخلايا كهروضوئية' },
+    '85076000': { tag: 'حبة', name: 'بطاريات ليثيوم أيون لتخزين الطاقة' },
+    '85044090': { tag: 'حبة', name: 'محولات كهربائية (انفرترات)' },
+    '39269099': { tag: 'وزن', name: 'مصنوعات متنوعة من لدائن (بلاستيك)' },
+    '73089090': { tag: 'وزن', name: 'منشآت وهياكل من حديد أو صلب' },
+    '69072100': { tag: 'متر مربع', name: 'بلاط وسيراميك للأرضيات والجدران' },
+    '44071000': { tag: 'مكعب', name: 'أخشاب منشورة طولياً (متر مكعب)' },
+    '87032390': { tag: 'حبة', name: 'سيارات ركاب صالون' },
+    '10063000': { tag: 'وزن', name: 'أرز مضروب كلياً أو جزئياً' }
+  };
+
+  function getDirectPriceUnit(item) {
+    return String(item.priceUnitType ?? '').trim();
+  }
+
+  function resolveSupplementaryUnits(item) {
+    const unitVal = getDirectPriceUnit(item);
+    if (unitVal === 'وزن') return parseFloat(item.netWeight) || 0;
+    if (unitVal === 'حبة') return parseFloat(item.priceUnits) || 0;
+    return item.suppUnits ?? '';
+  }
+
+  function applySupplementaryRuleToItem(item) {
+    item.suppUnits = resolveSupplementaryUnits(item);
+    return item;
+  }
+
+  let items = [
+    applySupplementaryRuleToItem({
+      brand: '', pkgs: 540, pkgType: 'PK', priceUnits: '540', priceUnitType: 'حبة',
+      hsCode: '94035090', hsTag: 'حبة', origin: 'TR', grossWeight: 18550.0,
+      netWeight: 18370.0, suppUnits: '', value: 35000.0, desc: 'عله خشب مضغوط عن 16 غرفه'
+    }),
+    applySupplementaryRuleToItem({
+      brand: '', pkgs: 560, pkgType: 'PK', priceUnits: '560', priceUnitType: 'وزن',
+      hsCode: '94035090', hsTag: 'وزن', origin: 'TR', grossWeight: 19960.0,
+      netWeight: 19800.0, suppUnits: '', value: 35000.0, desc: 'عله خشب مضغوط عن 18 غرفه'
+    })
+  ];
+
+  let lastRawRows = [];
+  let lastHeaderIdx = 0;
+  let lastHeaders = [];
+  let currentColMap = {};
+  let lastAuditReport = { errors: [], warnings: [], itemStates: [] };
+
+  const COLUMN_SYNONYMS = {
+    brand: ['brand', 'mark', 'marks', 'الماركة', 'العلامة', 'ماركة'],
+    pkgs: ['pkgs', 'packages', 'qty', 'quantity', 'count', 'الطرود', 'عدد الطرود', 'الكمية', 'العدد'],
+    pkgType: ['pkgtype', 'package_type', 'kind', 'unit', 'نوع الطرد', 'التغليف', 'الوحدة'],
+    priceUnits: ['priceunits', 'عدد الوحدات السعرية', 'الوحدات السعرية'],
+    priceUnitType: ['priceunittype', 'نوع الوحدات السعرية', 'نوع وحدة السعر', 'وحدة السعر', 'وحدة_السعر', 'unit_price'],
+    hsCode: ['hs', 'hscode', 'hs_code', 'tariff', 'commodity', 'البند', 'البند التعريفي', 'البند الجمركي', 'التعريفة', 'رمز'],
+    barcode: ['barcode', 'البركود', 'باركود'],
+    hsTag: ['وسم', 'الوسم', 'وسم البند', 'نوع الوحدة الإضافية', 'unit_tag'],
+    origin: ['origin', 'country', 'coo', 'المنشأ', 'بلد المنشأ', 'الدولة'],
+    grossWeight: ['gross', 'grossweight', 'gw', 'الوزن القائم', 'وزن قائم', 'قائم'],
+    netWeight: ['net', 'netweight', 'nw', 'الوزن الصافي', 'وزن صافي', 'صافي'],
+    suppUnits: ['supp', 'supplementary', 'الوحدات الإضافية', 'وحدات اضافية'],
+    value: ['value', 'amount', 'price', 'total', 'fob', 'cif', 'قيمة الصنف', 'القيمة', 'المبلغ', 'السعر', 'الاجمالي'],
+    desc: ['desc', 'description', 'goods', 'item', 'name', 'الوصف', 'وصف الصنف', 'الصنف', 'البيان', 'البضاعة']
+  };
+
+  const FIELD_NAMES_AR = {
+    brand: 'الماركة', pkgs: 'عدد الطرود', pkgType: 'نوع الطرد',
+    priceUnits: 'عدد الوحدات السعرية', priceUnitType: 'نوع وحدة السعر',
+    hsCode: 'البند التعريفي', barcode: 'البركود', hsTag: 'وسم البند',
+    origin: 'بلد المنشأ', grossWeight: 'الوزن القائم', netWeight: 'الوزن الصافي',
+    suppUnits: 'الوحدات الإضافية', value: 'قيمة الصنف', desc: 'الوصف'
+  };
+
+  const ASYCUDA_COUNTRIES = [
+    { code: 'YE', name: 'اليمن' }, { code: 'ET', name: 'إثيوبيا' }, { code: 'CN', name: 'الصين' },
+    { code: 'TR', name: 'تركيا' }, { code: 'AE', name: 'الإمارات العربية المتحدة' },
+    { code: 'SA', name: 'المملكة العربية السعودية' }, { code: 'EG', name: 'مصر' },
+    { code: 'AF', name: 'أفغانستان' }, { code: 'AL', name: 'ألبانيا' }, { code: 'DZ', name: 'الجزائر' },
+    { code: 'AS', name: 'ساموا الأمريكية' }, { code: 'AD', name: 'أندورا' }, { code: 'AO', name: 'أنغولا' },
+    { code: 'AI', name: 'أنغويلا' }, { code: 'AQ', name: 'أنتاركتيكا' }, { code: 'AG', name: 'أنتيغوا وباربودا' },
+    { code: 'AR', name: 'الأرجنتين' }, { code: 'AM', name: 'أرمينيا' }, { code: 'AW', name: 'أروبا' },
+    { code: 'AU', name: 'أستراليا' }, { code: 'AT', name: 'النمسا' }, { code: 'AZ', name: 'أذربيجان' },
+    { code: 'BS', name: 'الباهاما' }, { code: 'BH', name: 'البحرين' }, { code: 'BD', name: 'بنغلاديش' },
+    { code: 'BB', name: 'بربادوس' }, { code: 'BY', name: 'بيلاروسيا' }, { code: 'BE', name: 'بلجيكا' },
+    { code: 'BZ', name: 'بليز' }, { code: 'BJ', name: 'بنين' }, { code: 'BM', name: 'برمودا' },
+    { code: 'BT', name: 'بوتان' }, { code: 'BO', name: 'بوليفيا' }, { code: 'BQ', name: 'بونير وسينت أوستاتيوس وسابا' },
+    { code: 'BA', name: 'البوسنة والهرسك' }, { code: 'BW', name: 'بوتسوانا' }, { code: 'BV', name: 'جزيرة بوفيه' },
+    { code: 'BR', name: 'البرازيل' }, { code: 'IO', name: 'الإقليم البريطاني في المحيط الهندي' },
+    { code: 'BN', name: 'بروناي دار السلام' }, { code: 'BG', name: 'بلغاريا' }, { code: 'BF', name: 'بوركينا فاسو' },
+    { code: 'BI', name: 'بوروندي' }, { code: 'CV', name: 'الرأس الأخضر' }, { code: 'KH', name: 'كمبوديا' },
+    { code: 'CM', name: 'الكاميرون' }, { code: 'CA', name: 'كندا' }, { code: 'KY', name: 'جزر كايمان' },
+    { code: 'CF', name: 'جمهورية أفريقيا الوسطى' }, { code: 'TD', name: 'تشاد' }, { code: 'CL', name: 'تشيلي' },
+    { code: 'CX', name: 'جزيرة الكريسماس' }, { code: 'CC', name: 'جزر كوكوس' }, { code: 'CO', name: 'كولومبيا' },
+    { code: 'KM', name: 'جزر القمر' }, { code: 'CG', name: 'الكونغو' }, { code: 'CD', name: 'جمهورية الكونغو الديمقراطية' },
+    { code: 'CK', name: 'جزر كوك' }, { code: 'CR', name: 'كوستاريكا' }, { code: 'CI', name: 'ساحل العاج' },
+    { code: 'HR', name: 'كرواتيا' }, { code: 'CU', name: 'كوبا' }, { code: 'CW', name: 'كوراساو' },
+    { code: 'CY', name: 'قبرص' }, { code: 'CZ', name: 'التشيك' }, { code: 'DK', name: 'الدانمارك' },
+    { code: 'DJ', name: 'جيبوتي' }, { code: 'DM', name: 'دومينيكا' }, { code: 'DO', name: 'جمهورية الدومينيكان' },
+    { code: 'EC', name: 'الإكوادور' }, { code: 'SV', name: 'السلفادور' }, { code: 'GQ', name: 'غينيا الاستوائية' },
+    { code: 'ER', name: 'إريتريا' }, { code: 'EE', name: 'إستونيا' }, { code: 'SZ', name: 'إسواتيني' },
+    { code: 'FK', name: 'جزر فوكلاند' }, { code: 'FO', name: 'جزر فارو' }, { code: 'FJ', name: 'فيجي' },
+    { code: 'FI', name: 'فنلندا' }, { code: 'FR', name: 'فرنسا' }, { code: 'GF', name: 'غويانا الفرنسية' },
+    { code: 'PF', name: 'بولينيزيا الفرنسية' }, { code: 'TF', name: 'الأقاليم الجنوبية الفرنسية' },
+    { code: 'GA', name: 'الغابون' }, { code: 'GM', name: 'غامبيا' }, { code: 'GE', name: 'جورجيا' },
+    { code: 'DE', name: 'ألمانيا' }, { code: 'GH', name: 'غانا' }, { code: 'GI', name: 'جبل طارق' },
+    { code: 'GR', name: 'اليونان' }, { code: 'GL', name: 'غرينلاند' }, { code: 'GD', name: 'غرينادا' },
+    { code: 'GP', name: 'غوادلوب' }, { code: 'GU', name: 'غوام' }, { code: 'GT', name: 'غواتيمالا' },
+    { code: 'GG', name: 'غيرنزي' }, { code: 'GN', name: 'غينيا' }, { code: 'GW', name: 'غينيا بيساو' },
+    { code: 'GY', name: 'غيانا' }, { code: 'HT', name: 'هايتي' }, { code: 'HM', name: 'جزيرة هيرد وجزر ماكدونالد' },
+    { code: 'VA', name: 'الفاتيكان' }, { code: 'HN', name: 'هندوراس' }, { code: 'HK', name: 'هونغ كونغ' },
+    { code: 'HU', name: 'المجر' }, { code: 'IS', name: 'آيسلندا' }, { code: 'IN', name: 'الهند' },
+    { code: 'ID', name: 'إندونيسيا' }, { code: 'IR', name: 'إيران' }, { code: 'IQ', name: 'العراق' },
+    { code: 'IE', name: 'أيرلندا' }, { code: 'IM', name: 'جزيرة مان' }, { code: 'IL', name: 'فلسطين المحتلة / إسرائيل' },
+    { code: 'IT', name: 'إيطاليا' }, { code: 'JM', name: 'جامايكا' }, { code: 'JP', name: 'اليابان' },
+    { code: 'JE', name: 'جيرسي' }, { code: 'JO', name: 'الأردن' }, { code: 'KZ', name: 'كازاخستان' },
+    { code: 'KE', name: 'كينيا' }, { code: 'KI', name: 'كيريباتي' }, { code: 'KP', name: 'كوريا الشمالية' },
+    { code: 'KR', name: 'كوريا الجنوبية' }, { code: 'KW', name: 'الكويت' }, { code: 'KG', name: 'قيرغيزستان' },
+    { code: 'LA', name: 'لاوس' }, { code: 'LV', name: 'لاتفيا' }, { code: 'LB', name: 'لبنان' },
+    { code: 'LS', name: 'ليسوتو' }, { code: 'LR', name: 'ليبيريا' }, { code: 'LY', name: 'ليبيا' },
+    { code: 'LI', name: 'ليختنشتاين' }, { code: 'LT', name: 'ليتوانيا' }, { code: 'LU', name: 'لوكسمبورغ' },
+    { code: 'MO', name: 'ماكاو' }, { code: 'MG', name: 'مدغشقر' }, { code: 'MW', name: 'ملاوي' },
+    { code: 'MY', name: 'ماليزيا' }, { code: 'MV', name: 'جزر المالديف' }, { code: 'ML', name: 'مالي' },
+    { code: 'MT', name: 'مالطا' }, { code: 'MH', name: 'جزر مارشال' }, { code: 'MQ', name: 'مارتينيك' },
+    { code: 'MR', name: 'موريتانيا' }, { code: 'MU', name: 'موريشيوس' }, { code: 'YT', name: 'مايوت' },
+    { code: 'MX', name: 'المكسيك' }, { code: 'FM', name: 'ميكرونيزيا' }, { code: 'MD', name: 'مولدوفا' },
+    { code: 'MC', name: 'موناكو' }, { code: 'MN', name: 'منغوليا' }, { code: 'ME', name: 'الجبل الأسود' },
+    { code: 'MS', name: 'مونتسرات' }, { code: 'MA', name: 'المغرب' }, { code: 'MZ', name: 'موزمبيق' },
+    { code: 'MM', name: 'ميانمار' }, { code: 'NA', name: 'ناميبيا' }, { code: 'NR', name: 'ناورو' },
+    { code: 'NP', name: 'نيبال' }, { code: 'NL', name: 'هولندا' }, { code: 'NC', name: 'كاليدونيا الجديدة' },
+    { code: 'NZ', name: 'نيوزيلندا' }, { code: 'NI', name: 'نيكاراغوا' }, { code: 'NE', name: 'النيجر' },
+    { code: 'NG', name: 'نيجيريا' }, { code: 'NU', name: 'نيوي' }, { code: 'NF', name: 'جزيرة نورفولك' },
+    { code: 'MK', name: 'مقدونيا الشمالية' }, { code: 'MP', name: 'جزر ماريانا الشمالية' },
+    { code: 'NO', name: 'النرويج' }, { code: 'OM', name: 'عُمان' }, { code: 'PK', name: 'باكستان' },
+    { code: 'PW', name: 'بالاو' }, { code: 'PS', name: 'فلسطين' }, { code: 'PA', name: 'بنما' },
+    { code: 'PG', name: 'بابوا غينيا الجديدة' }, { code: 'PY', name: 'باراغواي' }, { code: 'PE', name: 'بيرو' },
+    { code: 'PH', name: 'الفلبين' }, { code: 'PN', name: 'بيتكيرن' }, { code: 'PL', name: 'بولندا' },
+    { code: 'PT', name: 'البرتغال' }, { code: 'PR', name: 'بورتوريكو' }, { code: 'QA', name: 'قطر' },
+    { code: 'RE', name: 'ريونيون' }, { code: 'RO', name: 'رومانيا' }, { code: 'RU', name: 'روسيا' },
+    { code: 'RW', name: 'رواندا' }, { code: 'BL', name: 'سان بارتيلمي' }, { code: 'SH', name: 'سانت هيلينا' },
+    { code: 'KN', name: 'سانت كيتس ونيفيس' }, { code: 'LC', name: 'سانت لوسيا' }, { code: 'MF', name: 'سان مارتن' },
+    { code: 'PM', name: 'سان بيير وميكلون' }, { code: 'VC', name: 'سانت فنسنت والغرينادين' },
+    { code: 'WS', name: 'ساموا' }, { code: 'SM', name: 'سان مارينو' }, { code: 'ST', name: 'ساو تومي وبرينسيب' },
+    { code: 'SN', name: 'السنغال' }, { code: 'RS', name: 'صربيا' }, { code: 'SC', name: 'سيشل' },
+    { code: 'SL', name: 'سيراليون' }, { code: 'SG', name: 'سنغافورة' }, { code: 'SX', name: 'سينت مارتن' },
+    { code: 'SK', name: 'سلوفاكيا' }, { code: 'SI', name: 'سلوفينيا' }, { code: 'SB', name: 'جزر سليمان' },
+    { code: 'SO', name: 'الصومال' }, { code: 'ZA', name: 'جنوب أفريقيا' },
+    { code: 'GS', name: 'جورجيا الجنوبية وجزر ساندويتش الجنوبية' }, { code: 'SS', name: 'جنوب السودان' },
+    { code: 'ES', name: 'إسبانيا' }, { code: 'LK', name: 'سريلانكا' }, { code: 'SD', name: 'السودان' },
+    { code: 'SR', name: 'سورينام' }, { code: 'SJ', name: 'سفالبارد ويان ماين' }, { code: 'SE', name: 'السويد' },
+    { code: 'CH', name: 'سويسرا' }, { code: 'SY', name: 'سوريا' }, { code: 'TW', name: 'تايوان' },
+    { code: 'TJ', name: 'طاجيكستان' }, { code: 'TZ', name: 'تنزانيا' }, { code: 'TH', name: 'تايلاند' },
+    { code: 'TL', name: 'تيمور الشرقية' }, { code: 'TG', name: 'توغو' }, { code: 'TK', name: 'توكيلاو' },
+    { code: 'TO', name: 'تونغا' }, { code: 'TT', name: 'ترينيداد وتوباغو' }, { code: 'TN', name: 'تونس' },
+    { code: 'TM', name: 'تركمانستان' }, { code: 'TC', name: 'جزر تركس وكايكوس' }, { code: 'TV', name: 'توفالو' },
+    { code: 'UG', name: 'أوغندا' }, { code: 'UA', name: 'أوكرانيا' }, { code: 'GB', name: 'المملكة المتحدة' },
+    { code: 'US', name: 'الولايات المتحدة الأمريكية' }, { code: 'UM', name: 'جزر الولايات المتحدة الصغيرة النائية' },
+    { code: 'UY', name: 'الأوروغواي' }, { code: 'UZ', name: 'أوزبكستان' }, { code: 'VU', name: 'فانواتو' },
+    { code: 'VE', name: 'فنزويلا' }, { code: 'VN', name: 'فيتنام' }, { code: 'VG', name: 'جزر العذراء البريطانية' },
+    { code: 'VI', name: 'جزر العذراء الأمريكية' }, { code: 'WF', name: 'والس وفوتونا' },
+    { code: 'EH', name: 'الصحراء الغربية' }, { code: 'ZM', name: 'زامبيا' }, { code: 'ZW', name: 'زيمبابوي' }
+  ];
+
+  const VALID_COUNTRY_SET = new Set(ASYCUDA_COUNTRIES.map(c => c.code));
+
+  function isValidCountryCode(code) {
+    const c = String(code || '').trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(c) && VALID_COUNTRY_SET.has(c);
+  }
+
+  function sanitizeHsCode(raw) {
+    return String(raw ?? '').replace(/[^0-9]/g, '').trim();
+  }
+
+  function populateAllCountrySelects() {
+    const dl = document.getElementById('worldCountriesDatalist');
+    if (dl) {
+      dl.innerHTML = ASYCUDA_COUNTRIES.map(c =>
+        `<option value="${escAttr(c.code)}">${escAttr(c.code)} - ${escAttr(c.name)}</option>`
+      ).join('');
+    }
+    const configs = [
+      { id: 'exportCountryCode', def: 'ET' },
+      { id: 'originCountryCode', def: 'ET' },
+      { id: 'destinationCountryCode', def: 'YE' },
+      { id: 'transportNat', def: 'YE' }
+    ];
+    configs.forEach(cfg => {
+      const el = document.getElementById(cfg.id);
+      if (el && !el.value) el.value = cfg.def;
+    });
+  }
+
+  // ==================== Auth, Biometric (WebAuthn) & User Management ====================
+  const AUTH_STORAGE_KEY = 'ahmad_maher_asycuda_users_v1';
+  const SESSION_STORAGE_KEY = 'ahmad_maher_asycuda_session_v1';
+  const BIO_CREDS_STORAGE_KEY = 'ahmad_maher_asycuda_biometric_creds_v1';
+
+  const DEFAULT_USERS_DB = [
+    {
+      id: 'master_ham',
+      username: 'ham',
+      password: String(1031999),
+      displayName: 'المستخدم الرئيسي (ham)',
+      role: 'master',
+      maxXmlConversions: 0,
+      xmlConversionsUsed: 0
+    }
+  ];
+
+  let usersDb = [];
+  let currentSessionUserId = null;
+  let biometricCreds = {};
+
+  function loadUsersDb() {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          usersDb = parsed;
+          ensureMasterExists();
+          return;
+        }
+      }
+    } catch (e) {}
+    usersDb = JSON.parse(JSON.stringify(DEFAULT_USERS_DB));
+    saveUsersDb();
+  }
+
+  function ensureMasterExists() {
+    let master = usersDb.find(u => u.role === 'master');
+    if (!master) {
+      master = {
+        id: 'master_ham',
+        username: 'ham',
+        password: String(1031999),
+        displayName: 'المستخدم الرئيسي (ham)',
+        role: 'master',
+        maxXmlConversions: 0,
+        xmlConversionsUsed: 0
+      };
+      usersDb.unshift(master);
+      saveUsersDb();
+    }
+  }
+
+  function saveUsersDb() {
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(usersDb));
+    } catch (e) {}
+  }
+
+  function loadBiometricCreds() {
+    try {
+      const raw = localStorage.getItem(BIO_CREDS_STORAGE_KEY);
+      biometricCreds = raw ? JSON.parse(raw) : {};
+      if (!biometricCreds || typeof biometricCreds !== 'object') biometricCreds = {};
+    } catch (e) {
+      biometricCreds = {};
+    }
+  }
+
+  function saveBiometricCreds() {
+    try {
+      localStorage.setItem(BIO_CREDS_STORAGE_KEY, JSON.stringify(biometricCreds));
+    } catch (e) {}
+  }
+
+  function getCurrentUser() {
+    if (!currentSessionUserId) return null;
+    return usersDb.find(u => u.id === currentSessionUserId) || null;
+  }
+
+  function isMasterUser(user = getCurrentUser()) {
+    return !!(user && user.role === 'master');
+  }
+
+  function bytesToB64Url(bytes) {
+    let bin = '';
+    const arr = new Uint8Array(bytes);
+    for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function b64UrlToBytes(b64url) {
+    const pad = '='.repeat((4 - (b64url.length % 4)) % 4);
+    const b64 = (b64url + pad).replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function createRandomChallenge(len = 32) {
+    const buf = new Uint8Array(len);
+    window.crypto.getRandomValues(buf);
+    return buf;
+  }
+
+  function getBiometricCapabilityInfo() {
+    const hasWebAuthn = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+    const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const enrolledList = Object.entries(biometricCreds).map(([uid, rec]) => {
+      const usr = usersDb.find(u => u.id === uid);
+      return { userId: uid, ...rec, user: usr };
+    }).filter(entry => !!entry.user);
+
+    return {
+      supported: hasWebAuthn && isSecure,
+      hasWebAuthn,
+      isSecure,
+      enrolledList
+    };
+  }
+
+  function refreshBiometricUI() {
+    const cap = getBiometricCapabilityInfo();
+    const badge = document.getElementById('bioSupportBadge');
+    const statusText = document.getElementById('bioStatusText');
+    const unlockBtn = document.getElementById('btnBiometricUnlock');
+    const stripBtn = document.getElementById('btnToggleBioProfile');
+    const modalBadge = document.getElementById('modalBioStateBadge');
+
+    if (badge && statusText && unlockBtn) {
+      if (!cap.hasWebAuthn) {
+        badge.className = 'bio-badge unavail';
+        badge.textContent = 'غير مدعوم بالمتصفح';
+        statusText.textContent = 'هذا المتصفح لا يدعم WebAuthn للبصمة. يمكنك تسجيل الدخول باسم المستخدم وكلمة المرور.';
+        unlockBtn.disabled = true;
+        unlockBtn.style.opacity = '0.6';
+      } else if (!cap.isSecure) {
+        badge.className = 'bio-badge unavail';
+        badge.textContent = 'يتطلب HTTPS';
+        statusText.textContent = 'تعمل بصمة المتصفح على الروابط الآمنة (HTTPS) أو localhost. يمكنك استخدام اسم المستخدم وكلمة المرور الآن.';
+        unlockBtn.disabled = true;
+        unlockBtn.style.opacity = '0.6';
+      } else if (cap.enrolledList.length > 0) {
+        const names = cap.enrolledList.map(x => x.user.displayName || x.user.username).join('، ');
+        badge.className = 'bio-badge ready';
+        badge.textContent = `جاهزة (${cap.enrolledList.length})`;
+        statusText.textContent = `البصمة مفعّلة للحسابات: ${names}. اضغط الزر أدناه لفتح القفل ببصمة الإصبع.`;
+        unlockBtn.disabled = false;
+        unlockBtn.style.opacity = '1';
+      } else {
+        badge.className = 'bio-badge';
+        badge.textContent = 'غير مسجّلة بعد';
+        statusText.textContent = 'سجّل دخولك أولاً ثم اضغط "🫆 تفعيل البصمة" من شريط الجلسة لربط بصمة إصبعك بهذا الجهاز.';
+        unlockBtn.disabled = true;
+        unlockBtn.style.opacity = '0.65';
+      }
+    }
+
+    const curUser = getCurrentUser();
+    const isEnrolledForCur = !!(curUser && biometricCreds[curUser.id]);
+
+    if (stripBtn) {
+      if (!curUser) {
+        stripBtn.style.display = 'none';
+      } else {
+        stripBtn.style.display = 'inline-flex';
+        stripBtn.textContent = isEnrolledForCur ? '✅ البصمة مفعّلة' : '🫆 تفعيل البصمة';
+      }
+    }
+
+    if (modalBadge) {
+      modalBadge.className = isEnrolledForCur ? 'bio-badge ready' : 'bio-badge';
+      modalBadge.textContent = isEnrolledForCur ? 'مفعّلة على هذا الجهاز' : 'غير مفعّلة';
+    }
+  }
+
+  function showAuthError(msg) {
+    const errBox = document.getElementById('loginErrorBox');
+    if (!errBox) return;
+    if (!msg) {
+      errBox.style.display = 'none';
+      errBox.textContent = '';
+      return;
+    }
+    errBox.style.display = 'block';
+    errBox.textContent = msg;
+  }
+
+  async function registerBiometricForCurrentUser() {
+    const user = getCurrentUser();
+    if (!user) {
+      showAuthOverlay();
+      showAuthError('يرجى تسجيل الدخول أولاً لتفعيل بصمة الإصبع.');
+      return;
+    }
+
+    const cap = getBiometricCapabilityInfo();
+    if (!cap.hasWebAuthn || !cap.isSecure) {
+      alert('⚠️ ميزة بصمة الإصبع (WebAuthn) تتطلب متصفحاً حديثاً واتصالاً آمناً (HTTPS أو localhost).');
+      return;
+    }
+
+    try {
+      const userIdBytes = new TextEncoder().encode(String(user.id));
+      const publicKeyCredentialCreationOptions = {
+        challenge: createRandomChallenge(32),
+        rp: {
+          name: 'مكتب أحمد ماهر للتخليص والتوكيلات التجارية',
+          id: location.hostname || 'localhost'
+        },
+        user: {
+          id: userIdBytes,
+          name: String(user.username || user.id),
+          displayName: String(user.displayName || user.username || 'مستخدم')
+        },
+        pubKeyCredParams: [
+          { alg: -7, type: 'public-key' },
+          { alg: -257, type: 'public-key' }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required',
+          residentKey: 'preferred'
+        },
+        timeout: 60000,
+        attestation: 'none'
+      };
+
+      const credential = await navigator.credentials.create({
+        publicKey: publicKeyCredentialCreationOptions
+      });
+
+      if (!credential || !credential.rawId) {
+        throw new Error('لم يتم إتمام تسجيل البصمة.');
+      }
+
+      const credIdB64 = bytesToB64Url(credential.rawId);
+      biometricCreds[user.id] = {
+        credentialIdB64: credIdB64,
+        username: user.username,
+        displayName: user.displayName || user.username,
+        createdAt: new Date().toISOString()
+      };
+      saveBiometricCreds();
+      refreshBiometricUI();
+      showBanner(`✅ تم تفعيل بصمة الإصبع بنجاح لحساب (${escXml(user.displayName || user.username)}). يمكنك استخدامها لفتح القفل لاحقاً.`, false);
+    } catch (err) {
+      const msg = (err && err.name === 'NotAllowedError')
+        ? 'تم إلغاء طلب البصمة أو لم يتم التحقق من البصمة.'
+        : (err?.message || 'تعذر تفعيل بصمة الإصبع على هذا الجهاز.');
+      alert(`❌ ${msg}`);
+    }
+  }
+
+  function removeBiometricForCurrentUser() {
+    const user = getCurrentUser();
+    if (!user) return;
+    if (!biometricCreds[user.id]) {
+      refreshBiometricUI();
+      return;
+    }
+    delete biometricCreds[user.id];
+    saveBiometricCreds();
+    refreshBiometricUI();
+    showBanner(`🗑️ تم إلغاء ربط بصمة الإصبع لحساب (${escXml(user.displayName || user.username)}).`, false);
+  }
+
+  async function unlockWithBiometric() {
+    showAuthError('');
+    const cap = getBiometricCapabilityInfo();
+    if (!cap.hasWebAuthn) {
+      showAuthError('❌ هذا المتصفح لا يدعم فتح القفل بالبصمة.');
+      return;
+    }
+    if (!cap.isSecure) {
+      showAuthError('❌ فتح القفل بالبصمة يتطلب اتصالاً آمناً (HTTPS).');
+      return;
+    }
+    if (cap.enrolledList.length === 0) {
+      showAuthError('ℹ️ لا توجد بصمة مسجّلة بعد على هذا الجهاز. سجّل دخولك أولاً ثم فعّل البصمة.');
+      return;
+    }
+
+    try {
+      const allowCredentials = cap.enrolledList.map(entry => ({
+        id: b64UrlToBytes(entry.credentialIdB64),
+        type: 'public-key'
+      }));
+
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: createRandomChallenge(32),
+          rpId: location.hostname || 'localhost',
+          allowCredentials,
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+
+      if (!assertion || !assertion.rawId) {
+        throw new Error('فشل التحقق من البصمة.');
+      }
+
+      const returnedIdB64 = bytesToB64Url(assertion.rawId);
+      const matchedEntry = cap.enrolledList.find(x => x.credentialIdB64 === returnedIdB64) || cap.enrolledList[0];
+
+      if (!matchedEntry || !matchedEntry.user) {
+        throw new Error('لم يتم العثور على حساب مرتبط بهذه البصمة.');
+      }
+
+      currentSessionUserId = matchedEntry.user.id;
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, matchedEntry.user.id);
+      } catch (e) {}
+
+      hideAuthOverlay();
+      updateSessionUI();
+      showBanner(`🫆 تم فتح القفل ببصمة الإصبع — مرحباً (${escXml(matchedEntry.user.displayName || matchedEntry.user.username)}).`, false);
+    } catch (err) {
+      const msg = (err && err.name === 'NotAllowedError')
+        ? 'تم إلغاء التحقق بالبصمة أو لم تتطابق البصمة.'
+        : (err?.message || 'تعذر إتمام التحقق بالبصمة.');
+      showAuthError(`❌ ${msg}`);
+    }
+  }
+
+  function showAuthOverlay() {
+    refreshBiometricUI();
+    const overlay = document.getElementById('authOverlay');
+    if (overlay) overlay.classList.remove('hidden');
+    showAuthError('');
+    const uInput = document.getElementById('loginUsername');
+    const pInput = document.getElementById('loginPassword');
+    if (uInput) uInput.value = '';
+    if (pInput) pInput.value = '';
+  }
+
+  function hideAuthOverlay() {
+    const overlay = document.getElementById('authOverlay');
+    if (overlay) overlay.classList.add('hidden');
+  }
+
+  function handleLoginSubmit(event) {
+    event.preventDefault();
+    const uVal = (document.getElementById('loginUsername')?.value || '').trim();
+    const pVal = (document.getElementById('loginPassword')?.value || '').trim();
+
+    const matched = usersDb.find(u =>
+      String(u.username || '').trim().toLowerCase() === uVal.toLowerCase() &&
+      String(u.password || '') === pVal
+    );
+
+    if (!matched) {
+      showAuthError('❌ اسم المستخدم أو كلمة المرور غير صحيحة.');
+      return;
+    }
+
+    currentSessionUserId = matched.id;
+    try {
+      localStorage.setItem(SESSION_STORAGE_KEY, matched.id);
+    } catch (e) {}
+
+    hideAuthOverlay();
+    updateSessionUI();
+  }
+
+  function logoutCurrentUser() {
+    currentSessionUserId = null;
+    try {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch (e) {}
+    document.getElementById('usersAdminModal')?.classList.remove('show');
+    document.getElementById('profileEditModal')?.classList.remove('show');
+    showAuthOverlay();
+  }
+
+  function updateSessionUI() {
+    const user = getCurrentUser();
+    const labelEl = document.getElementById('activeUserLabel');
+    const roleEl = document.getElementById('activeRoleBadge');
+    const quotaEl = document.getElementById('activeQuotaBadge');
+    const manageBtn = document.getElementById('btnManageUsers');
+
+    if (!user) {
+      showAuthOverlay();
+      return;
+    }
+
+    if (labelEl) {
+      labelEl.textContent = `${user.displayName || user.username} (@${user.username})`;
+    }
+
+    if (roleEl) {
+      if (user.role === 'master') {
+        roleEl.className = 'role-pill admin';
+        roleEl.textContent = 'مستخدم رئيسي (كامل الصلاحيات)';
+      } else {
+        roleEl.className = 'role-pill user';
+        roleEl.textContent = 'مستخدم فرعي';
+      }
+    }
+
+    if (manageBtn) {
+      manageBtn.style.display = user.role === 'master' ? 'inline-flex' : 'none';
+    }
+
+    if (quotaEl) {
+      const used = parseInt(user.xmlConversionsUsed, 10) || 0;
+      const limit = parseInt(user.maxXmlConversions, 10) || 0;
+      if (user.role === 'master' || limit <= 0) {
+        quotaEl.className = 'quota-pill';
+        quotaEl.textContent = `تحويلات XML المنفذة: ${used} (غير محدود)`;
+      } else {
+        const remaining = Math.max(0, limit - used);
+        quotaEl.className = remaining <= 0 ? 'quota-pill limit-warn' : 'quota-pill';
+        quotaEl.textContent = `فترة السماح لـ XML: متبقي ${remaining} من ${limit} (مستخدم: ${used})`;
+      }
+    }
+
+    refreshBiometricUI();
+  }
+
+  function openProfileEditModal() {
+    const user = getCurrentUser();
+    if (!user) {
+      showAuthOverlay();
+      return;
+    }
+    document.getElementById('editProfileUsername').value = user.username || '';
+    document.getElementById('editProfileDisplayName').value = user.displayName || '';
+    document.getElementById('editProfilePassword').value = user.password || '';
+    refreshBiometricUI();
+    document.getElementById('profileEditModal').classList.add('show');
+  }
+
+  function saveCurrentUserProfile() {
+    const user = getCurrentUser();
+    if (!user) return;
+
+    const newUsername = (document.getElementById('editProfileUsername')?.value || '').trim();
+    const newDisplay = (document.getElementById('editProfileDisplayName')?.value || '').trim();
+    const newPassword = (document.getElementById('editProfilePassword')?.value || '').trim();
+
+    if (!newUsername || !newPassword) {
+      alert('يرجى إدخال اسم المستخدم وكلمة المرور.');
+      return;
+    }
+
+    const duplicate = usersDb.find(u => u.id !== user.id && String(u.username).toLowerCase() === newUsername.toLowerCase());
+    if (duplicate) {
+      alert('اسم المستخدم مستخدم مسبقاً من قبل حساب آخر.');
+      return;
+    }
+
+    user.username = newUsername;
+    user.displayName = newDisplay || newUsername;
+    user.password = newPassword;
+
+    saveUsersDb();
+    updateSessionUI();
+    document.getElementById('profileEditModal').classList.remove('show');
+    showBanner('✅ تم تحديث بيانات المستخدم بنجاح.', false);
+  }
+
+  function openUsersAdminModal() {
+    const user = getCurrentUser();
+    if (!isMasterUser(user)) {
+      alert('⛔ عذراً، المستخدم الرئيسي فقط هو القادر على إنشاء المستخدمين وإدارة صلاحياتهم.');
+      return;
+    }
+    renderUsersAdminList();
+    document.getElementById('usersAdminModal').classList.add('show');
+  }
+
+  function createNewUserAccount() {
+    const actor = getCurrentUser();
+    if (!isMasterUser(actor)) {
+      alert('⛔ غير مسموح: المستخدم الرئيسي فقط يمكنه إنشاء مستخدمين جدد.');
+      return;
+    }
+
+    const username = (document.getElementById('newUserName')?.value || '').trim();
+    const password = (document.getElementById('newUserPass')?.value || '').trim();
+    const displayName = (document.getElementById('newUserDisplayName')?.value || '').trim();
+    const maxXml = Math.max(0, parseInt(document.getElementById('newUserMaxXml')?.value, 10) || 0);
+
+    if (!username || !password) {
+      alert('يرجى إدخال اسم المستخدم وكلمة المرور للمستخدم الجديد.');
+      return;
+    }
+
+    if (usersDb.some(u => String(u.username).toLowerCase() === username.toLowerCase())) {
+      alert('اسم المستخدم موجود مسبقاً.');
+      return;
+    }
+
+    usersDb.push({
+      id: 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      username, password, displayName: displayName || username,
+      role: 'user', maxXmlConversions: maxXml, xmlConversionsUsed: 0
+    });
+
+    saveUsersDb();
+    document.getElementById('newUserName').value = '';
+    document.getElementById('newUserPass').value = '';
+    document.getElementById('newUserDisplayName').value = '';
+    document.getElementById('newUserMaxXml').value = '5';
+    renderUsersAdminList();
+    showBanner(`✅ تم إنشاء المستخدم (${escXml(username)}) وتحديد حد تحويل XML (${maxXml === 0 ? 'غير محدود' : maxXml}).`, false);
+  }
+
+  function updateUserQuotaLimit(userId, newLimitVal) {
+    const actor = getCurrentUser();
+    if (!isMasterUser(actor)) return;
+    const target = usersDb.find(u => u.id === userId);
+    if (!target) return;
+    target.maxXmlConversions = Math.max(0, parseInt(newLimitVal, 10) || 0);
+    saveUsersDb();
+    updateSessionUI();
+    renderUsersAdminList();
+  }
+
+  function resetUserXmlUsage(userId) {
+    const actor = getCurrentUser();
+    if (!isMasterUser(actor)) return;
+    const target = usersDb.find(u => u.id === userId);
+    if (!target) return;
+    target.xmlConversionsUsed = 0;
+    saveUsersDb();
+    updateSessionUI();
+    renderUsersAdminList();
+    showBanner(`🔄 تم تصفير عداد التحويلات للمستخدم (${escXml(target.username)}).`, false);
+  }
+
+  function deleteSubUser(userId) {
+    const actor = getCurrentUser();
+    if (!isMasterUser(actor)) return;
+    const target = usersDb.find(u => u.id === userId);
+    if (!target || target.role === 'master') return;
+    if (!confirm(`هل أنت متأكد من حذف المستخدم (${target.username})؟`)) return;
+    usersDb = usersDb.filter(u => u.id !== userId);
+    if (biometricCreds[userId]) {
+      delete biometricCreds[userId];
+      saveBiometricCreds();
+    }
+    saveUsersDb();
+    renderUsersAdminList();
+    refreshBiometricUI();
+  }
+
+  function renderUsersAdminList() {
+    const listEl = document.getElementById('usersAdminList');
+    if (!listEl) return;
+
+    listEl.innerHTML = usersDb.map(u => {
+      const used = parseInt(u.xmlConversionsUsed, 10) || 0;
+      const limit = parseInt(u.maxXmlConversions, 10) || 0;
+      const isMaster = u.role === 'master';
+      const limitLabel = isMaster || limit === 0 ? 'غير محدود' : `${limit} تحويلات`;
+      const remainLabel = isMaster || limit === 0 ? '∞' : Math.max(0, limit - used);
+      const hasBio = !!biometricCreds[u.id];
+
+      return `
+        <div class="user-item-card">
+          <div class="user-item-top">
+            <div>
+              <strong>${escXml(u.displayName || u.username)}</strong>
+              <span style="font-size:11.5px; color:var(--muted);">(@${escXml(u.username)})</span>
+              <span class="role-pill ${isMaster ? 'admin' : 'user'}">${isMaster ? 'رئيسي' : 'مستخدم'}</span>
+              <span class="bio-badge ${hasBio ? 'ready' : ''}">${hasBio ? '🫆 بصمة مفعّلة' : 'بلا بصمة'}</span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              ${!isMaster ? `
+                <label style="font-size:11px; font-weight:700;">فترة السماح (0=بلا حد):</label>
+                <input type="number" min="0" value="${limit}" style="width:68px; border:1px solid var(--border); border-radius:8px; padding:3px 6px; font-weight:800; text-align:center;" onchange="updateUserQuotaLimit('${u.id}', this.value)">
+              ` : ''}
+              <button class="mini-btn" onclick="resetUserXmlUsage('${u.id}')">🔄 تصفير العداد</button>
+              ${!isMaster ? `<button class="mini-btn danger" onclick="deleteSubUser('${u.id}')">🗑️ حذف</button>` : ''}
+            </div>
+          </div>
+          <div class="user-item-meta">
+            <span>الحد المسموح: <strong>${limitLabel}</strong></span>
+            <span>المنفذ: <strong>${used}</strong></span>
+            <span>المتبقي: <strong>${remainLabel}</strong></span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function checkAndConsumeXmlQuota() {
+    const user = getCurrentUser();
+    if (!user) {
+      showAuthOverlay();
+      return false;
+    }
+
+    const used = parseInt(user.xmlConversionsUsed, 10) || 0;
+    const limit = parseInt(user.maxXmlConversions, 10) || 0;
+
+    if (user.role !== 'master' && limit > 0 && used >= limit) {
+      showBanner(`⛔ انتهت فترة السماح لتحويل ملفات XML لحسابك (${used} من ${limit}). يرجى مراجعة المستخدم الرئيسي لتمديد الحد.`, true);
+      alert(`⛔ لقد استنفدت الحد المسموح لتحويل ملفات XML (${limit} تحويلات). يرجى مراجعة المستخدم الرئيسي.`);
+      return false;
+    }
+
+    user.xmlConversionsUsed = used + 1;
+    saveUsersDb();
+    updateSessionUI();
+    return true;
+  }
+
+  function initAuthSystem() {
+    loadUsersDb();
+    loadBiometricCreds();
+    refreshBiometricUI();
+    let savedId = null;
+    try {
+      savedId = localStorage.getItem(SESSION_STORAGE_KEY);
+    } catch (e) {}
+    if (savedId && usersDb.some(u => u.id === savedId)) {
+      currentSessionUserId = savedId;
+      hideAuthOverlay();
+      updateSessionUI();
+    } else {
+      showAuthOverlay();
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initAuthSystem();
+    populateAllCountrySelects();
+    resetDefaultFileName();
+    renderAllViews();
+    syncHeaderTotals();
+    runAsycudaAudit();
+  });
+
+  function showBanner(msg, isError = false) {
+    const banner = document.getElementById('smartDetectionBanner');
+    if (!banner) return;
+    banner.style.display = 'block';
+    banner.className = isError ? 'smart-banner error' : 'smart-banner';
+    banner.innerHTML = msg;
+  }
+
+  function resetDefaultFileName() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    document.getElementById('outputFileName').value = `إقرار_جمركي_${stamp}`;
+  }
+
+  function addNewItemRow() {
+    items.push(applySupplementaryRuleToItem({
+      brand: '', pkgs: 1, pkgType: 'PK', priceUnits: '1', priceUnitType: '',
+      hsCode: '', hsTag: 'قيمة ثابتة', origin: 'CN', grossWeight: 0,
+      netWeight: 0, suppUnits: '', value: 0, desc: ''
+    }));
+    renderAllViews();
+    runAsycudaAudit();
+  }
+
+  function deleteItemRow(idx) {
+    items.splice(idx, 1);
+    renderAllViews();
+    runAsycudaAudit();
+  }
+
+  function updateItemField(idx, field, val, isNumeric = false) {
+    const item = items[idx];
+    if (!item) return;
+    item[field] = isNumeric ? (parseFloat(val) || 0) : val;
+
+    if (field === 'priceUnitType') {
+      item.hsTag = String(val || '').trim() || item.hsTag || 'قيمة ثابتة';
+      item.suppUnits = resolveSupplementaryUnits(item);
+      const suppInput = document.getElementById(`supp-input-${idx}`);
+      if (suppInput) suppInput.value = item.suppUnits;
+    } else if (field === 'netWeight' || field === 'priceUnits') {
+      const unitVal = getDirectPriceUnit(item);
+      if ((field === 'netWeight' && unitVal === 'وزن') ||
+          (field === 'priceUnits' && unitVal === 'حبة')) {
+        item.suppUnits = resolveSupplementaryUnits(item);
+        const suppInput = document.getElementById(`supp-input-${idx}`);
+        if (suppInput) suppInput.value = item.suppUnits;
+      }
+    } else if (field === 'hsCode') {
+      const cleanHs = sanitizeHsCode(val);
+      if (HS_TAG_REGISTRY[cleanHs] && !getDirectPriceUnit(item)) {
+        item.priceUnitType = HS_TAG_REGISTRY[cleanHs].tag;
+        item.hsTag = HS_TAG_REGISTRY[cleanHs].tag;
+        item.suppUnits = resolveSupplementaryUnits(item);
+        const unitInput = document.getElementById(`unit-type-input-${idx}`);
+        const suppInput = document.getElementById(`supp-input-${idx}`);
+        if (unitInput) unitInput.value = item.priceUnitType;
+        if (suppInput) suppInput.value = item.suppUnits;
+      }
+    }
+
+    recalculateAll();
+    runAsycudaAudit();
+  }
+
+  function autoFixAllItems(andExport = false) {
+    let fixedCount = 0;
+    const officeEl = document.getElementById('officeCode');
+    if (officeEl && !officeEl.value.trim()) { officeEl.value = '1201'; fixedCount++; }
+
+    const declTypeEl = document.getElementById('declarationType');
+    if (declTypeEl && !/^[A-Z]{2,3}\d*$/.test(declTypeEl.value.trim().toUpperCase())) {
+      declTypeEl.value = 'IM4'; fixedCount++;
+    }
+
+    const rateEl = document.getElementById('declExchangeRate');
+    if (rateEl && !(parseFloat(rateEl.value) > 0)) {
+      rateEl.value = '250.50';
+      syncRateFromDecl();
+      fixedCount++;
+    }
+
+    const expEl = document.getElementById('exportCountryCode');
+    if (expEl && !isValidCountryCode(expEl.value)) { expEl.value = 'ET'; fixedCount++; }
+
+    const origEl = document.getElementById('originCountryCode');
+    if (origEl && !isValidCountryCode(origEl.value)) { origEl.value = 'ET'; fixedCount++; }
+
+    const destEl = document.getElementById('destinationCountryCode');
+    if (destEl && !isValidCountryCode(destEl.value)) { destEl.value = 'YE'; fixedCount++; }
+
+    const natEl = document.getElementById('transportNat');
+    if (natEl && !isValidCountryCode(natEl.value)) { natEl.value = 'YE'; fixedCount++; }
+
+    items.forEach((it) => {
+      const cleanHs = sanitizeHsCode(it.hsCode);
+      if (it.hsCode !== cleanHs) { it.hsCode = cleanHs; fixedCount++; }
+      if (!String(it.pkgType || '').trim()) { it.pkgType = 'PK'; fixedCount++; }
+      const origCode = String(it.origin || '').trim().toUpperCase();
+      if (!isValidCountryCode(origCode)) {
+        const fallbackOrig = isValidCountryCode(origEl?.value) ? origEl.value.trim().toUpperCase() : 'CN';
+        it.origin = fallbackOrig;
+        fixedCount++;
+      } else if (it.origin !== origCode) {
+        it.origin = origCode;
+        fixedCount++;
+      }
+      const gross = parseFloat(it.grossWeight) || 0;
+      const net = parseFloat(it.netWeight) || 0;
+      if (gross > 0 && net === 0) { it.netWeight = gross; fixedCount++; }
+      else if (net > gross && gross > 0) { it.grossWeight = net; fixedCount++; }
+      if (HS_TAG_REGISTRY[cleanHs] && !getDirectPriceUnit(it)) {
+        it.priceUnitType = HS_TAG_REGISTRY[cleanHs].tag;
+        it.hsTag = HS_TAG_REGISTRY[cleanHs].tag;
+        fixedCount++;
+      }
+      const beforeSupp = String(it.suppUnits ?? '');
+      const resolved = resolveSupplementaryUnits(it);
+      if (String(resolved) !== beforeSupp) { it.suppUnits = resolved; fixedCount++; }
+    });
+
+    renderAllViews();
+    syncHeaderTotals();
+    const report = runAsycudaAudit();
+    document.getElementById('auditConfirmModal').classList.remove('show');
+    showBanner(`🛠️ تم تنفيذ الإصلاح التلقائي (${fixedCount} تعديل/مزامنة) وتحديث فحص الجاهزية لأسيكودا.`, false);
+
+    if (andExport) {
+      if (report.errors.length === 0) proceedXmlGeneration();
+      else openAuditConfirmModal(report);
+    }
+  }
+
+  function runAsycudaAudit(showToast = false) {
+    const errors = [];
+    const warnings = [];
+    const itemStates = items.map(() => ({ level: 'ok', issues: [] }));
+    document.querySelectorAll('.field-box.field-err').forEach(el => el.classList.remove('field-err'));
+
+    const markFieldErr = (boxId, msg, itemIdx = null) => {
+      const box = document.getElementById(boxId);
+      if (box) box.classList.add('field-err');
+      errors.push({ msg, itemIdx, targetId: boxId });
+    };
+
+    const addWarn = (msg, itemIdx = null, targetId = null) => {
+      warnings.push({ msg, itemIdx, targetId });
+      if (itemIdx !== null && itemStates[itemIdx] && itemStates[itemIdx].level === 'ok') {
+        itemStates[itemIdx].level = 'warn';
+      }
+    };
+
+    const addItemErr = (msg, itemIdx, targetId = null) => {
+      markFieldErr(targetId, msg, itemIdx);
+      if (itemStates[itemIdx]) {
+        itemStates[itemIdx].level = 'err';
+        itemStates[itemIdx].issues.push(msg);
+      }
+    };
+
+    const office = (document.getElementById('officeCode')?.value || '').trim();
+    if (!office) markFieldErr('box-officeCode', 'رمز الدائرة الجمركية (1) مطلوب في أسيكودا.');
+
+    const declType = (document.getElementById('declarationType')?.value || '').trim().toUpperCase();
+    if (!declType || !/^[A-Z]{2,3}\d*$/.test(declType)) {
+      markFieldErr('box-declarationType', 'رمز نوع البيان (مثل IM4) غير صالح أو فارغ.');
+    }
+
+    const importerNo = (document.getElementById('importerNo')?.value || '').trim();
+    const consigneeName = (document.getElementById('consigneeName')?.value || '').trim();
+    if (!importerNo && !consigneeName) {
+      markFieldErr('box-importerNo', 'يجب إدخال رقم المستورد (8) أو اسم المستورد.');
+    }
+
+    const declarantNo = (document.getElementById('declarantNo')?.value || '').trim();
+    const declarantName = (document.getElementById('declarantName')?.value || '').trim();
+    if (!declarantNo && !declarantName) {
+      markFieldErr('box-declarantNo', 'يجب إدخال رقم المصرح (14) أو اسم المصرح.');
+    }
+
+    const rate = parseFloat(document.getElementById('declExchangeRate')?.value);
+    if (!(rate > 0)) markFieldErr('box-declExchangeRate', 'معدل التحويل (23) يجب أن يكون أكبر من صفر.');
+
+    const expCode = (document.getElementById('exportCountryCode')?.value || '').trim().toUpperCase();
+    if (!isValidCountryCode(expCode)) markFieldErr('box-exportCountryCode', `رمز بلد التصدير (${expCode || 'فارغ'}) غير معتمد ضمن رموز ISO الثنائية.`);
+
+    const destCode = (document.getElementById('destinationCountryCode')?.value || '').trim().toUpperCase();
+    if (!isValidCountryCode(destCode)) markFieldErr('box-destinationCountryCode', `رمز بلد المقصد (${destCode || 'فارغ'}) غير معتمد ضمن رموز ISO الثنائية.`);
+
+    const natCode = (document.getElementById('transportNat')?.value || '').trim().toUpperCase();
+    if (natCode && !isValidCountryCode(natCode)) addWarn(`جنسية وسيلة النقل (${natCode}) ليست ضمن رموز ISO الثنائية القياسية.`);
+
+    if (!(document.getElementById('manifestNo')?.value || '').trim()) addWarn('رقم المنافيست (5) فارغ — تأكد إذا كان مطلوباً في مكتب التخليص.');
+    if (!(document.getElementById('refNo')?.value || '').trim() && !(document.getElementById('declarantRefNo')?.value || '').trim()) {
+      addWarn('رقم المرجع (7) ومرجع المصرح فارغان.');
+    }
+
+    const totals = getItemsTotals();
+    const hPkgs = parseFloat(document.getElementById('headerTotalPkgs')?.value) || 0;
+    const hVal = parseFloat(document.getElementById('headerTotalVal')?.value) || 0;
+    if (Math.abs(hPkgs - totals.totalPkgs) > 0.01) addWarn(`إجمالي الطرود في الرأس (${hPkgs}) لا يطابق مجموع الأصناف (${totals.totalPkgs}).`);
+    if (Math.abs(hVal - totals.totalVal) > 0.01) addWarn(`إجمالي قيمة الفاتورة في الرأس (${hVal.toFixed(2)}) لا يطابق مجموع الأصناف (${totals.totalVal.toFixed(2)}).`);
+
+    if (items.length === 0) errors.push({ msg: 'لا يوجد أي صنف في الإقرار الجمركي.', itemIdx: null, targetId: null });
+
+    items.forEach((it, idx) => {
+      const rowNum = idx + 1;
+      const cleanHs = sanitizeHsCode(it.hsCode);
+      const desc = String(it.desc || '').trim();
+      const orig = String(it.origin || '').trim().toUpperCase();
+      const pkgType = String(it.pkgType || '').trim();
+      const gross = parseFloat(it.grossWeight) || 0;
+      const net = parseFloat(it.netWeight) || 0;
+      const val = parseFloat(it.value) || 0;
+      const pkgs = parseFloat(it.pkgs) || 0;
+
+      if (!cleanHs) addItemErr(`الصنف #${rowNum}: البند التعريفي (HS Code) مفقود.`, idx);
+      else if (cleanHs.length < 6 || cleanHs.length > 10) addWarn(`الصنف #${rowNum}: طول البند التعريفي (${cleanHs}) غير معتاد (المعتاد 6 إلى 10 أرقام).`, idx);
+      if (!desc) addItemErr(`الصنف #${rowNum}: وصف البضاعة فارغ.`, idx);
+      if (!isValidCountryCode(orig)) addItemErr(`الصنف #${rowNum}: رمز بلد المنشأ (${orig || 'فارغ'}) غير صحيح.`, idx);
+      if (!pkgType) addItemErr(`الصنف #${rowNum}: نوع الطرد مفقود.`, idx);
+      if (pkgs <= 0) addWarn(`الصنف #${rowNum}: عدد الطرود يساوي صفراً.`, idx);
+      if (gross <= 0) addItemErr(`الصنف #${rowNum}: الوزن القائم يجب أن يكون أكبر من صفر.`, idx);
+      if (net <= 0) addItemErr(`الصنف #${rowNum}: الوزن الصافي يجب أن يكون أكبر من صفر.`, idx);
+      else if (gross > 0 && net > gross) addItemErr(`الصنف #${rowNum}: الوزن الصافي (${net}) أكبر من الوزن القائم (${gross}).`, idx);
+      if (!(val > 0)) addItemErr(`الصنف #${rowNum}: قيمة الصنف يجب أن تكون أكبر من صفر.`, idx);
+
+      const unitType = getDirectPriceUnit(it);
+      const suppVal = resolveSupplementaryUnits(it);
+      if ((unitType === 'وزن' || unitType === 'حبة') && (suppVal === '' || isNaN(parseFloat(suppVal)))) {
+        addWarn(`الصنف #${rowNum}: الوحدات الإضافية للوحدة (${unitType}) غير مكتملة.`, idx);
+      }
+    });
+
+    lastAuditReport = { errors, warnings, itemStates };
+    const panel = document.getElementById('asycudaAuditPanel');
+    const summaryText = document.getElementById('auditSummaryText');
+    const listEl = document.getElementById('auditIssuesList');
+    const badge = document.getElementById('auditStatusBadge');
+
+    const allIssues = [
+      ...errors.map(e => ({ type: 'err', ...e })),
+      ...warnings.map(w => ({ type: 'warn', ...w }))
+    ];
+
+    if (errors.length > 0) {
+      panel.className = 'audit-panel err';
+      badge.className = 'valid-badge err';
+      badge.textContent = `❌ أخطاء استيراد: ${errors.length}`;
+      summaryText.innerHTML = `<strong>❌ تم رصد (${errors.length}) خطأ قد يسبب رفض أو نقص عند الاستيراد إلى أسيكودا</strong> (${warnings.length} تنبيه إضافي):`;
+    } else if (warnings.length > 0) {
+      panel.className = 'audit-panel warn';
+      badge.className = 'valid-badge warn';
+      badge.textContent = `⚠️ تنبيهات: ${warnings.length}`;
+      summaryText.innerHTML = `<strong>⚠️ البيانات الأساسية سليمة مع وجود (${warnings.length}) ملاحظة للمراجعة قبل الاستيراد:</strong>`;
+    } else {
+      panel.className = 'audit-panel ok';
+      badge.className = 'valid-badge';
+      badge.textContent = `🛡️ جاهز لأسيكودا (0 أخطاء)`;
+      summaryText.innerHTML = `<strong>🛡️ فحص أسيكودا مكتمل:</strong> جميع الحقول الإلزامية، الأوزان، القيم، الرموز، والوحدات الإضافية متوافقة وجاهزة للاستيراد.`;
+    }
+
+    if (allIssues.length > 0) {
+      listEl.style.display = 'block';
+      listEl.innerHTML = allIssues.slice(0, 12).map(issue => {
+        const icon = issue.type === 'err' ? '❌' : '⚠️';
+        const attr = issue.itemIdx !== null ? `onclick="jumpToItemRow(${issue.itemIdx})"` :
+                     (issue.targetId ? `onclick="focusField('${issue.targetId}')"` : '');
+        return `<li ${attr}>${icon} ${escXml(issue.msg)}</li>`;
+      }).join('') + (allIssues.length > 12 ? `<li>... و (${allIssues.length - 12}) ملاحظات أخرى</li>` : '');
+    } else {
+      listEl.style.display = 'none';
+      listEl.innerHTML = '';
+    }
+
+    updateRowAuditIndicators(itemStates);
+
+    if (showToast) {
+      showBanner(
+        errors.length === 0 && warnings.length === 0
+          ? '✅ الفحص الشامل ناجح 100%: الإقرار جاهز للاستيراد إلى نظام أسيكودا بدون أخطاء أو نقص.'
+          : `🔍 نتيجة الفحص: <strong>${errors.length}</strong> خطأ حرج و <strong>${warnings.length}</strong> تنبيه. يمكنك الضغط على "إصلاح تلقائي لبيانات أسيكودا" لمعالجة الشائع منها.`,
+        errors.length > 0
+      );
+    }
+
+    return lastAuditReport;
+  }
+
+  function updateRowAuditIndicators(itemStates) {
+    itemStates.forEach((st, idx) => {
+      const tr = document.getElementById(`item-row-${idx}`);
+      const chip = document.getElementById(`row-status-chip-${idx}`);
+      if (tr) {
+        tr.classList.remove('row-has-error', 'row-has-warn');
+        if (st.level === 'err') tr.classList.add('row-has-error');
+        else if (st.level === 'warn') tr.classList.add('row-has-warn');
+      }
+      if (chip) {
+        chip.className = `status-chip ${st.level}`;
+        if (st.level === 'err') chip.textContent = '❌ خطأ';
+        else if (st.level === 'warn') chip.textContent = '⚠️ تنبيه';
+        else chip.textContent = '✅ سليم';
+      }
+    });
+  }
+
+  function jumpToItemRow(idx) {
+    switchItemsView('table');
+    const row = document.getElementById(`item-row-${idx}`);
+    if (row) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.style.outline = '2px solid var(--red)';
+      setTimeout(() => row.style.outline = '', 1800);
+    }
+  }
+
+  function focusField(boxId) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const inp = box.querySelector('input, select');
+    if (inp) inp.focus();
+  }
+
+  function renderAllViews() {
+    document.getElementById('itemsCountBadge').textContent = items.length;
+    renderTableView();
+    if (document.getElementById('cardsViewContainer').style.display === 'flex') renderCardsView();
+    recalculateAll();
+    runAsycudaAudit();
+  }
+
+  function renderTableView() {
+    const tbody = document.getElementById('itemsTableBody');
+    tbody.innerHTML = '';
+
+    items.forEach((item, idx) => {
+      const st = lastAuditReport.itemStates[idx] || { level: 'ok' };
+      const rowCls = st.level === 'err' ? 'row-has-error' : (st.level === 'warn' ? 'row-has-warn' : '');
+      const chipText = st.level === 'err' ? '❌ خطأ' : (st.level === 'warn' ? '⚠️ تنبيه' : '✅ سليم');
+      const hsErr = !sanitizeHsCode(item.hsCode) ? 'input-err' : '';
+      const descErr = !String(item.desc || '').trim() ? 'input-err' : '';
+      const origErr = !isValidCountryCode(item.origin) ? 'input-err' : '';
+      const grossErr = !((parseFloat(item.grossWeight) || 0) > 0) ? 'input-err' : '';
+      const netErr = (!((parseFloat(item.netWeight) || 0) > 0) || ((parseFloat(item.netWeight) || 0) > (parseFloat(item.grossWeight) || 0) && (parseFloat(item.grossWeight) || 0) > 0)) ? 'input-err' : '';
+      const valErr = !((parseFloat(item.value) || 0) > 0) ? 'input-err' : '';
+
+      const tr = document.createElement('tr');
+      tr.id = `item-row-${idx}`;
+      if (rowCls) tr.className = rowCls;
+      tr.innerHTML = `
+        <td style="font-weight:800; color:var(--navy);">${idx + 1}</td>
+        <td><span id="row-status-chip-${idx}" class="status-chip ${st.level}">${chipText}</span></td>
+        <td><input type="text" class="cell-pill desc-input ${descErr}" value="${escAttr(item.desc)}" oninput="updateItemField(${idx}, 'desc', this.value)"></td>
+        <td><input type="text" class="cell-pill sm-input" value="${escAttr(item.brand)}" oninput="updateItemField(${idx}, 'brand', this.value)"></td>
+        <td><input type="number" class="cell-pill num-input" value="${item.pkgs}" oninput="updateItemField(${idx}, 'pkgs', this.value, true)"></td>
+        <td>
+          <div class="cell-with-help">
+            <input type="text" class="cell-pill sm-input" value="${escAttr(item.pkgType)}" oninput="updateItemField(${idx}, 'pkgType', this.value)">
+            <span class="q-badge" title="مثال: PK طرد، CT كرتون">؟</span>
+          </div>
+        </td>
+        <td><input type="number" step="0.1" class="cell-pill num-input ${grossErr}" value="${item.grossWeight}" oninput="updateItemField(${idx}, 'grossWeight', this.value, true)"></td>
+        <td><input type="number" step="0.1" class="cell-pill num-input ${netErr}" value="${item.netWeight}" oninput="updateItemField(${idx}, 'netWeight', this.value, true)"></td>
+        <td><input type="text" class="cell-pill num-input" value="${escAttr(item.priceUnits)}" oninput="updateItemField(${idx}, 'priceUnits', this.value)"></td>
+        <td><input type="text" id="unit-type-input-${idx}" class="cell-pill sm-input" value="${escAttr(item.priceUnitType || '')}" placeholder="حبة / وزن" oninput="updateItemField(${idx}, 'priceUnitType', this.value)"></td>
+        <td><input type="number" step="0.01" class="cell-pill num-input ${valErr}" value="${item.value}" oninput="updateItemField(${idx}, 'value', this.value, true)"></td>
+        <td><input type="text" list="worldCountriesDatalist" class="cell-pill sm-input ${origErr}" value="${escAttr(item.origin)}" oninput="this.value = this.value.toUpperCase(); updateItemField(${idx}, 'origin', this.value)"></td>
+        <td><input type="text" class="cell-pill num-input ${hsErr}" value="${escAttr(item.hsCode)}" oninput="updateItemField(${idx}, 'hsCode', this.value)"></td>
+        <td><input type="text" class="cell-pill sm-input" value="${escAttr(item.barcode || '')}" oninput="updateItemField(${idx}, 'barcode', this.value)"></td>
+        <td><input type="text" id="supp-input-${idx}" class="cell-pill num-input" value="${escAttr(item.suppUnits)}" oninput="updateItemField(${idx}, 'suppUnits', this.value)"></td>
+        <td><button class="del-row-btn" title="حذف الصنف" onclick="deleteItemRow(${idx})">🗑️</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderCardsView() {
+    const container = document.getElementById('cardsViewContainer');
+    container.innerHTML = '';
+    items.forEach((item, idx) => {
+      const tagLabel = item.priceUnitType || item.hsTag || 'غير محدد';
+      const st = lastAuditReport.itemStates[idx] || { level: 'ok' };
+      const card = document.createElement('div');
+      card.className = 'item-slide-card';
+      card.innerHTML = `
+        <div class="slide-header">
+          <span style="font-weight:800; color:var(--navy);">صنف رقم #${idx + 1}</span>
+          <span class="status-chip ${st.level}">${st.level === 'err' ? '❌ خطأ' : (st.level === 'warn' ? '⚠️ تنبيه' : '✅ سليم')}</span>
+          <span class="tag-badge">وحدة السعر: ${escAttr(tagLabel)}</span>
+          <button class="del-row-btn" onclick="deleteItemRow(${idx})">🗑️</button>
+        </div>
+        <div class="grid-2">
+          <div class="field-box"><label>البند التعريفي</label><input type="text" value="${escAttr(item.hsCode)}" oninput="updateItemField(${idx}, 'hsCode', this.value)"></div>
+          <div class="field-box"><label>بلد المنشأ</label><input type="text" list="worldCountriesDatalist" value="${escAttr(item.origin)}" oninput="this.value = this.value.toUpperCase(); updateItemField(${idx}, 'origin', this.value)"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field-box"><label>عدد الوحدات السعرية</label><input type="text" value="${escAttr(item.priceUnits)}" oninput="updateItemField(${idx}, 'priceUnits', this.value)"></div>
+          <div class="field-box"><label>نوع وحدة السعر</label><input type="text" value="${escAttr(item.priceUnitType || '')}" placeholder="حبة / وزن" oninput="updateItemField(${idx}, 'priceUnitType', this.value)"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field-box"><label>الوزن القائم</label><input type="number" step="0.1" value="${item.grossWeight}" oninput="updateItemField(${idx}, 'grossWeight', this.value, true)"></div>
+          <div class="field-box"><label>الوزن الصافي</label><input type="number" step="0.1" value="${item.netWeight}" oninput="updateItemField(${idx}, 'netWeight', this.value, true)"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field-box"><label>الوحدات الإضافية</label><input type="text" value="${escAttr(item.suppUnits)}" oninput="updateItemField(${idx}, 'suppUnits', this.value)"></div>
+          <div class="field-box"><label>قيمة الصنف</label><input type="number" step="0.01" value="${item.value}" oninput="updateItemField(${idx}, 'value', this.value, true)"></div>
+        </div>
+        <div class="field-box" style="margin-top:4px;">
+          <label>وصف الصنف</label>
+          <input type="text" value="${escAttr(item.desc)}" style="text-align:right;" oninput="updateItemField(${idx}, 'desc', this.value)">
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function switchItemsView(mode) {
+    const tableDiv = document.getElementById('tableViewContainer');
+    const cardsDiv = document.getElementById('cardsViewContainer');
+    const btnTable = document.getElementById('btnViewTable');
+    const btnCards = document.getElementById('btnViewCards');
+    if (mode === 'table') {
+      renderTableView();
+      tableDiv.style.display = 'block'; cardsDiv.style.display = 'none';
+      btnTable.classList.add('active'); btnCards.classList.remove('active');
+    } else {
+      renderCardsView();
+      tableDiv.style.display = 'none'; cardsDiv.style.display = 'flex';
+      btnCards.classList.add('active'); btnTable.classList.remove('active');
+    }
+  }
+
+  function quickJumpItem() {
+    if (items.length === 0) return;
+    const num = prompt(`أدخل رقم الصنف للانتقال إليه (من 1 إلى ${items.length}):`);
+    const idx = parseInt(num, 10) - 1;
+    if (!isNaN(idx) && idx >= 0 && idx < items.length) {
+      switchItemsView('table');
+      const row = document.getElementById(`item-row-${idx}`);
+      if (row) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        row.style.background = '#fef3c7';
+        setTimeout(() => row.style.background = '', 1500);
+      }
+    }
+  }
+
+  function getItemsTotals() {
+    let totalPkgs = 0, totalVal = 0, totalGross = 0, totalNet = 0;
+    items.forEach(it => {
+      totalPkgs += (parseFloat(it.pkgs) || 0);
+      totalVal += (parseFloat(it.value) || 0);
+      totalGross += (parseFloat(it.grossWeight) || 0);
+      totalNet += (parseFloat(it.netWeight) || 0);
+    });
+    return { totalPkgs, totalVal, totalGross, totalNet };
+  }
+
+  function syncHeaderTotals() {
+    const t = getItemsTotals();
+    document.getElementById('headerTotalPkgs').value = t.totalPkgs;
+    document.getElementById('headerTotalVal').value = t.totalVal.toFixed(2);
+    checkTotalsValidation();
+    runAsycudaAudit();
+  }
+
+  function checkTotalsValidation() {
+    const t = getItemsTotals();
+    const hPkgs = parseFloat(document.getElementById('headerTotalPkgs').value) || 0;
+    const hVal = parseFloat(document.getElementById('headerTotalVal').value) || 0;
+    const pkgBadge = document.getElementById('pkgValidBadge');
+    const valBadge = document.getElementById('valValidBadge');
+
+    if (Math.abs(hPkgs - t.totalPkgs) < 0.01) {
+      pkgBadge.className = 'valid-badge';
+      pkgBadge.textContent = `✅ إجمالي الطرود مطابق (${t.totalPkgs})`;
+    } else {
+      pkgBadge.className = 'valid-badge warn';
+      pkgBadge.textContent = `⚠️ الطرود في الجدول (${t.totalPkgs})`;
+    }
+
+    if (Math.abs(hVal - t.totalVal) < 0.01) {
+      valBadge.className = 'valid-badge';
+      valBadge.textContent = `✅ إجمالي القيمة مطابق (${t.totalVal.toFixed(2)})`;
+    } else {
+      valBadge.className = 'valid-badge warn';
+      valBadge.textContent = `⚠️ القيمة في الجدول (${t.totalVal.toFixed(2)})`;
+    }
+  }
+
+  function syncCurrencyFromDecl() {
+    const valSel = document.getElementById('valCurrency');
+    const declSel = document.getElementById('declCurrency');
+    if (valSel && declSel) valSel.value = declSel.value;
+    recalculateAll();
+  }
+
+  function syncCurrencyFromVal() {
+    const valSel = document.getElementById('valCurrency');
+    const declSel = document.getElementById('declCurrency');
+    if (valSel && declSel) declSel.value = valSel.value;
+    recalculateAll();
+  }
+
+  function syncRateFromDecl() {
+    const declRate = document.getElementById('declExchangeRate');
+    const valRate = document.getElementById('valExchangeRate');
+    if (declRate && valRate) valRate.value = declRate.value;
+    recalculateAll();
+    runAsycudaAudit();
+  }
+
+  function syncRateFromVal() {
+    const declRate = document.getElementById('declExchangeRate');
+    const valRate = document.getElementById('valExchangeRate');
+    if (declRate && valRate) declRate.value = valRate.value;
+    recalculateAll();
+    runAsycudaAudit();
+  }
+
+  function recalculateAll() {
+    checkTotalsValidation();
+    const t = getItemsTotals();
+    const rate = parseFloat(document.getElementById('valExchangeRate').value) || 1;
+    const freight = parseFloat(document.getElementById('valFreight').value) || 0;
+    const ins = parseFloat(document.getElementById('valInsurance').value) || 0;
+    const curr = document.getElementById('valCurrency').value || 'USD';
+    const cifForeign = t.totalVal + freight + ins;
+    const cifLocal = cifForeign * rate;
+
+    const invEl = document.getElementById('statInvoiceForeign');
+    const cifFEl = document.getElementById('statCifForeign');
+    const cifLEl = document.getElementById('statCifLocal');
+    const wtEl = document.getElementById('statWeights');
+    if (invEl) invEl.textContent = `${t.totalVal.toFixed(2)} ${curr}`;
+    if (cifFEl) cifFEl.textContent = `${cifForeign.toFixed(2)} ${curr}`;
+    if (cifLEl) cifLEl.textContent = `${cifLocal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ريال`;
+    if (wtEl) wtEl.textContent = `${t.totalGross.toFixed(1)} / ${t.totalNet.toFixed(1)}`;
+
+    document.getElementById('valuationSummaryBox').textContent =
+      `إجمالي قيمة CIF بالعملة الأجنبية (${curr}): ${cifForeign.toFixed(2)} | بالعملة المحلية: ${cifLocal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ريال`;
+
+    const dutyPct = (parseFloat(document.getElementById('calcCustomsPct').value) || 0) / 100;
+    const taxPct = (parseFloat(document.getElementById('calcSalesTaxPct').value) || 0) / 100;
+    const customsDuty = cifLocal * dutyPct;
+    const salesTax = (cifLocal + customsDuty) * taxPct;
+    const grandTotal = customsDuty + salesTax;
+
+    document.getElementById('dutyBreakdownBox').innerHTML = `
+      <div>• القيمة الجمركية (CIF بالريال): <strong>${cifLocal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ريال</strong></div>
+      <div>• الرسوم الجمركية المقدرة: <strong>${customsDuty.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ريال</strong></div>
+      <div>• ضريبة المبيعات المقدرة: <strong>${salesTax.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ريال</strong></div>
+      <hr style="margin:6px 0; border-color:var(--border);">
+      <div style="font-size:15px; color:var(--navy);">• إجمالي الرسوم والضرائب: <strong>${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ريال</strong></div>
+    `;
+  }
+
+  function isNumericOrTotalRow(row) {
+    if (!row || row.length === 0) return true;
+    let nonEmpty = 0, numericCount = 0, hasTotalWord = false;
+    for (let cell of row) {
+      if (cell === null || cell === undefined || String(cell).trim() === '') continue;
+      nonEmpty++;
+      const s = String(cell).trim().toLowerCase();
+      if (['total', 'sum', 'subtotal', 'الإجمالي', 'الاجمالي', 'المجموع', 'إجمالي', 'اجمالي'].includes(s)) hasTotalWord = true;
+      const cleaned = s.replace(/[,$\s ريال دولار]/g, '');
+      if (!isNaN(cleaned) && cleaned !== '') numericCount++;
+    }
+    if (nonEmpty === 0 || hasTotalWord) return true;
+    return (numericCount / nonEmpty) >= 0.4;
+  }
+
+  function scoreHeaderRow(row) {
+    if (isNumericOrTotalRow(row)) return -1;
+    let score = 0;
+    const allSyns = Object.values(COLUMN_SYNONYMS).flat();
+    for (let cell of row) {
+      if (!cell) continue;
+      const t = String(cell).trim().toLowerCase().replace(/[_-]/g, ' ');
+      if (allSyns.some(syn => t === syn || t.includes(syn))) score += 10;
+      else if (typeof cell === 'string' && t.length > 1 && isNaN(t)) score += 1;
+    }
+    return score;
+  }
+
+  function handleExcelUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        lastRawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+        let bestIdx = 0, bestScore = -1, skippedNotes = [];
+        const limit = Math.min(lastRawRows.length, 15);
+        for (let i = 0; i < limit; i++) {
+          const r = lastRawRows[i];
+          if (isNumericOrTotalRow(r)) {
+            if (r.some(c => String(c).trim() !== '')) skippedNotes.push(`تم تجاوز الصف رقم (${i + 1}) لأنه يحتوي على أرقام / إجمالي.`);
+            continue;
+          }
+          const sc = scoreHeaderRow(r);
+          if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+        }
+
+        lastHeaderIdx = bestIdx;
+        lastHeaders = (lastRawRows[lastHeaderIdx] || []).map((h, i) => String(h).trim() || `عمود ${i + 1}`);
+        currentColMap = {};
+        for (const [field, syns] of Object.entries(COLUMN_SYNONYMS)) {
+          let found = -1;
+          for (let i = 0; i < lastHeaders.length; i++) {
+            const h = lastHeaders[i].toLowerCase().trim();
+            if (syns.includes(h)) { found = i; break; }
+          }
+          if (found === -1) {
+            for (let i = 0; i < lastHeaders.length; i++) {
+              const h = lastHeaders[i].toLowerCase().trim();
+              if (syns.some(s => h.includes(s))) { found = i; break; }
+            }
+          }
+          currentColMap[field] = found;
+        }
+
+        showBanner(
+          `✅ تم التعرف على أسماء الأعمدة في <strong>الصف رقم (${lastHeaderIdx + 1})</strong> وتطبيق قاعدة الوحدات الإضافية تلقائياً.` +
+          (skippedNotes.length > 0 && lastHeaderIdx > 0 ? `<br>⚠️ ${skippedNotes[0]}` : ''),
+          false
+        );
+
+        parseExcelRowsWithMapping();
+        syncHeaderTotals();
+      } catch (err) {
+        showBanner(`❌ تعذر قراءة ملف الإكسل: ${escXml(err.message || err)}`, true);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+    event.target.value = '';
+  }
+
+  function parseNumberSafe(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (!v) return 0;
+    const n = parseFloat(String(v).replace(/[^0-9.-]/g, ''));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function parseExcelRowsWithMapping() {
+    const newItems = [];
+    for (let i = lastHeaderIdx + 1; i < lastRawRows.length; i++) {
+      const row = lastRawRows[i];
+      if (!row || row.every(c => String(c).trim() === '')) continue;
+      const joined = row.map(c => String(c).trim().toLowerCase()).join(' ');
+      if (/ (total|subtotal|sum) /.test(joined) || /(الإجمالي|الاجمالي|المجموع|إجمالي)/.test(joined)) continue;
+
+      const hsCodeVal = currentColMap.hsCode >= 0 ? sanitizeHsCode(row[currentColMap.hsCode]) : '';
+      const tagColVal = currentColMap.hsTag >= 0 ? String(row[currentColMap.hsTag] ?? '').trim() : '';
+      const unitColVal = currentColMap.priceUnitType >= 0 ? String(row[currentColMap.priceUnitType] ?? '').trim() : '';
+      const priceUnitTypeVal = unitColVal || tagColVal || (HS_TAG_REGISTRY[hsCodeVal]?.tag || '');
+      const netVal = currentColMap.netWeight >= 0 ? parseNumberSafe(row[currentColMap.netWeight]) : 0;
+      const priceUnitsVal = currentColMap.priceUnits >= 0 ? String(row[currentColMap.priceUnits] ?? '').trim() : '';
+      const rawSuppVal = currentColMap.suppUnits >= 0 ? String(row[currentColMap.suppUnits] ?? '').trim() : '';
+
+      const obj = {
+        brand: currentColMap.brand >= 0 ? String(row[currentColMap.brand] ?? '').trim() : '',
+        pkgs: currentColMap.pkgs >= 0 ? parseNumberSafe(row[currentColMap.pkgs]) : 0,
+        pkgType: currentColMap.pkgType >= 0 ? (String(row[currentColMap.pkgType] ?? '').trim() || 'PK') : 'PK',
+        priceUnits: priceUnitsVal,
+        priceUnitType: priceUnitTypeVal,
+        hsTag: priceUnitTypeVal || 'قيمة ثابتة',
+        barcode: currentColMap.barcode >= 0 ? String(row[currentColMap.barcode] ?? '').trim() : '',
+        hsCode: hsCodeVal,
+        origin: currentColMap.origin >= 0 ? (String(row[currentColMap.origin] ?? '').trim().toUpperCase() || 'CN') : 'CN',
+        grossWeight: currentColMap.grossWeight >= 0 ? parseNumberSafe(row[currentColMap.grossWeight]) : 0,
+        netWeight: netVal,
+        suppUnits: rawSuppVal,
+        value: currentColMap.value >= 0 ? parseNumberSafe(row[currentColMap.value]) : 0,
+        desc: currentColMap.desc >= 0 ? String(row[currentColMap.desc] ?? '').trim() : ''
+      };
+
+      if (!obj.desc && !obj.hsCode && obj.value === 0 && obj.grossWeight === 0 && obj.pkgs === 0) continue;
+      obj.suppUnits = resolveSupplementaryUnits(obj);
+      newItems.push(obj);
+    }
+
+    if (newItems.length > 0) {
+      items = newItems;
+      renderAllViews();
+    }
+  }
+
+  function openMappingModal() {
+    if (lastHeaders.length === 0) {
+      showBanner('⚠️ قم باستيراد ملف Excel أولاً لتعديل مطابقة الأعمدة.', true);
+      return;
+    }
+    const box = document.getElementById('modalMappingFields');
+    box.innerHTML = '';
+    for (const [field, label] of Object.entries(FIELD_NAMES_AR)) {
+      const wrap = document.createElement('div');
+      wrap.className = 'field-box';
+      wrap.style.marginTop = '6px';
+      let opts = `<option value="-1">-- غير محدد --</option>`;
+      lastHeaders.forEach((h, idx) => {
+        opts += `<option value="${idx}" ${currentColMap[field] === idx ? 'selected' : ''}>${escXml(h)}</option>`;
+      });
+      wrap.innerHTML = `<label>${label}</label><select data-field="${field}">${opts}</select>`;
+      box.appendChild(wrap);
+    }
+    document.getElementById('mappingModal').classList.add('show');
+  }
+
+  function applyManualMapping() {
+    document.querySelectorAll('#modalMappingFields select').forEach(sel => {
+      currentColMap[sel.dataset.field] = parseInt(sel.value, 10);
+    });
+    parseExcelRowsWithMapping();
+    syncHeaderTotals();
+    document.getElementById('mappingModal').classList.remove('show');
+    showBanner('✅ تم تطبيق مطابقة الأعمدة اليدوية وتحديث الأصناف بنجاح.', false);
+  }
+
+  function handleXmlUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(e.target.result, 'text/xml');
+      const itemNodes = xmlDoc.getElementsByTagName('Item');
+      if (itemNodes.length === 0) {
+        showBanner('⚠️ لم يتم العثور على بنود &lt;Item&gt; داخل ملف XML.', true);
+        return;
+      }
+      const loaded = [];
+      for (let node of itemNodes) {
+        const getVal = tag => node.getElementsByTagName(tag)[0]?.textContent?.trim() || '';
+        const hs = sanitizeHsCode(getVal('Commodity_code'));
+        const suppXml = getVal('Suppplementary_unit_quantity') || getVal('Supplementary_units_1') || getVal('Number_of_units');
+        const unitTypeXml = getVal('price_unit_code') || getVal('price_unit_name') || (HS_TAG_REGISTRY[hs]?.tag || '');
+        loaded.push(applySupplementaryRuleToItem({
+          brand: (() => { const m1 = getVal('Marks1_of_packages'); return m1 === '-' ? '' : m1; })(),
+          pkgs: parseFloat(getVal('Number_of_packages')) || 0,
+          pkgType: getVal('Kind_of_packages_code') || 'PK',
+          priceUnits: getVal('Number_of_price_units') || getVal('Price_units') || '',
+          priceUnitType: unitTypeXml,
+          hsTag: unitTypeXml || 'قيمة ثابتة',
+          hsCode: hs,
+          barcode: getVal('barcode') || '',
+          origin: (getVal('Country_of_origin_code') || 'CN').toUpperCase(),
+          grossWeight: parseFloat(getVal('Gross_weight_itm')) || 0,
+          netWeight: parseFloat(getVal('Net_weight_itm')) || 0,
+          suppUnits: suppXml,
+          value: parseFloat(getVal('Amount_foreign_currency')) || 0,
+          desc: getVal('Commercial_Description') || getVal('Description_of_goods')
+        }));
+      }
+      items = loaded;
+      renderAllViews();
+      syncHeaderTotals();
+      showBanner(`✅ تم استيراد (${items.length}) صنفاً من ملف XML بنجاح.`, false);
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  function downloadExcelTemplate() {
+    const templateData = [
+      ['رقم الصنف', 'الماركة', 'عدد الطرود', 'نوع الطرد', 'عدد الوحدات السعرية', 'نوع وحدة السعر', 'البند التعريفي', 'بلد المنشأ', 'الوزن القائم', 'الوزن الصافي', 'الوحدات الإضافية', 'قيمة الصنف', 'الوصف'],
+      [1, '', 540, 'PK', 540, 'حبة', '94035090', 'TR', 18550, 18370, '', 35000, 'أثاث خشبي غرف نوم']
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(templateData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'الاصناف');
+    XLSX.writeFile(wb, 'قالب_الاقرار_الجمركي.xlsx');
+  }
+
+  function exportToExcel() {
+    const rows = [
+      ['رقم الصنف', 'الوصف', 'الماركة', 'عدد الطرود', 'نوع الطرد', 'الوزن القائم', 'الوزن الصافي', 'عدد الوحدات السعرية', 'نوع وحدة السعر', 'قيمة الصنف', 'بلد المنشأ', 'البند التعريفي', 'البركود', 'الوحدات الإضافية']
+    ];
+    items.forEach((it, idx) => {
+      rows.push([
+        idx + 1, it.desc, it.brand, it.pkgs, it.pkgType, it.grossWeight, it.netWeight,
+        it.priceUnits, it.priceUnitType || '', it.value, it.origin, sanitizeHsCode(it.hsCode),
+        it.barcode || '', resolveSupplementaryUnits(it)
+      ]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'بيانات_الاصناف');
+    XLSX.writeFile(wb, 'بيانات_الاقرار_الجمركي.xlsx');
+  }
+
+  function getCountryNameByCode(code) {
+    const c = String(code || '').trim().toUpperCase();
+    if (!c) return '';
+    const found = ASYCUDA_COUNTRIES.find(item => item.code === c);
+    return found ? found.name : c;
+  }
+
+  function getUniqueOriginsSummary() {
+    const origins = Array.from(new Set(
+      items.map(it => String(it.origin || '').trim().toUpperCase()).filter(Boolean)
+    ));
+    if (origins.length === 0) {
+      const defOrig = String(document.getElementById('originCountryCode')?.value || '').trim().toUpperCase();
+      return defOrig ? getCountryNameByCode(defOrig) : '';
+    }
+    if (origins.length === 1) return getCountryNameByCode(origins[0]);
+    return 'عدة';
+  }
+
+  function getOfficeNameByCode(code) {
+    const map = {
+      '1201': 'مكتب جمارك ورقابة ذمار', '0304': 'مكتب جمارك و رقابة صنعاء',
+      '0309': 'مركز نهم الجمركي', '0401': 'جمرك ميناء عدن',
+      '0406': 'جمرك المنطقة الحرة', '0507': 'مركز الراهدة الجمركي',
+      '0602': 'جمرك ميناء المكلا', '0702': 'جمرك ميناء الحديدة',
+      '0706': 'جمرك ميناء الصليف', '1402': 'جمرك شحن',
+      '1605': 'مركز جمارك عفار', '1903': 'مركز الحزم الجمركي',
+      '6602': 'جمرك الوديعة', '0710': 'مركز الجاد الجمركي'
+    };
+    return map[String(code || '').trim()] || '';
+  }
+
+  function parseDeclTypeParts(rawDeclType) {
+    const clean = String(rawDeclType || 'IM4').trim().toUpperCase();
+    const match = clean.match(/^([A-Z]+)(\d*)$/);
+    if (match) return { typeCode: match[1] || 'IM', genProcCode: match[2] || '' };
+    return { typeCode: clean, genProcCode: '' };
+  }
+
+  function escXml(s) {
+    return String(s ?? '')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&apos;');
+  }
+
+  function openAuditConfirmModal(report) {
+    const box = document.getElementById('auditModalContent');
+    const errHtml = report.errors.map(e => `<li>❌ ${escXml(e.msg)}</li>`).join('');
+    const warnHtml = report.warnings.map(w => `<li>⚠️ ${escXml(w.msg)}</li>`).join('');
+    box.innerHTML = `
+      <p>تم العثور على النقاط التالية قبل التصدير إلى نظام <strong>ASYCUDA</strong>:</p>
+      ${report.errors.length ? `<div style="margin-top:8px; color:#991b1b; font-weight:700;">أخطاء (${report.errors.length}):</div><ul style="padding-right:18px;">${errHtml}</ul>` : ''}
+      ${report.warnings.length ? `<div style="margin-top:8px; color:#92400e; font-weight:700;">تنبيهات (${report.warnings.length}):</div><ul style="padding-right:18px;">${warnHtml}</ul>` : ''}
+    `;
+    document.getElementById('auditConfirmModal').classList.add('show');
+  }
+
+  function exportAsycudaXml() {
+    const currentItems = Array.isArray(items) ? items : [];
+    if (currentItems.length === 0) {
+      showBanner('⚠️ لا توجد أصناف في الجدول لإنشاء ملف XML. أضف صنفاً أو استورد ملفاً أولاً.', true);
+      return;
+    }
+    const report = runAsycudaAudit();
+    if (report.errors.length > 0 || report.warnings.length > 0) {
+      openAuditConfirmModal(report);
+      return;
+    }
+    proceedXmlGeneration();
+  }
+
+  function proceedXmlGeneration() {
+    if (!checkAndConsumeXmlQuota()) {
+      document.getElementById('auditConfirmModal').classList.remove('show');
+      return;
+    }
+    document.getElementById('auditConfirmModal').classList.remove('show');
+    const currentItems = Array.isArray(items) ? items : [];
+    if (currentItems.length === 0) return;
+
+    const esc = escXml;
+    const hasVal = (v) => v !== undefined && v !== null && String(v).trim() !== '';
+    const asNull = (v) => (hasVal(v) ? esc(String(v).trim()) : '<null/>');
+    const asEmpty = (v) => (hasVal(v) ? esc(String(v).trim()) : '');
+
+    const office = (document.getElementById('officeCode')?.value || '1201').trim();
+    const officeNameVal = getOfficeNameByCode(office) || 'مكتب جمارك ورقابة ذمار';
+    const importer = (document.getElementById('importerNo')?.value || '').trim();
+    const declarant = (document.getElementById('declarantNo')?.value || '').trim();
+    const refNo = (document.getElementById('refNo')?.value || '').trim();
+    const declarantRefVal = (document.getElementById('declarantRefNo')?.value ?? refNo ?? '').trim();
+    const manifest = (document.getElementById('manifestNo')?.value || '').trim();
+    const transportId = (document.getElementById('transportId')?.value || '').trim();
+    const transportNat = (document.getElementById('transportNat')?.value || 'YE').trim().toUpperCase();
+    const currency = (document.getElementById('declCurrency')?.value || document.getElementById('valCurrency')?.value || 'USD').trim();
+    const rate = parseFloat(document.getElementById('declExchangeRate')?.value || document.getElementById('valExchangeRate')?.value) || 1;
+    const freight = parseFloat(document.getElementById('valFreight')?.value) || 0;
+    const insurance = parseFloat(document.getElementById('valInsurance')?.value) || 0;
+
+    const declTypeRaw = (document.getElementById('declarationType')?.value || 'IM4').trim().toUpperCase();
+    const declParts = parseDeclTypeParts(declTypeRaw);
+    const typeOfDecl = declParts.typeCode || 'IM';
+    const declGenProc = declParts.genProcCode || '4';
+    const sadFlow = typeOfDecl.startsWith('EX') ? 'E' : (typeOfDecl.startsWith('TR') ? 'T' : 'I');
+
+    const exportCountryRaw = (document.getElementById('exportCountryCode')?.value || '').trim().toUpperCase();
+    const destCountryRaw = (document.getElementById('destinationCountryCode')?.value || 'XX').trim().toUpperCase();
+    const exportCountryName = getCountryNameByCode(exportCountryRaw) || 'مختلفة المنشأ/المصدر';
+    const originSummaryName = getUniqueOriginsSummary() || 'عدة';
+
+    const borderSelect = document.getElementById('borderOfficeCode');
+    const borderCodeVal = (borderSelect?.value || '0406').trim();
+    const borderNameVal = (borderSelect?.selectedOptions?.[0]?.dataset?.name || getOfficeNameByCode(borderCodeVal) || 'جمرك المنطقة الحرة').trim();
+    const deliveryTermsVal = (document.getElementById('deliveryTerms')?.value || 'CIF').trim();
+    const entryModeVal = (document.getElementById('entryMode')?.value || '10').trim();
+    const inlandModeVal = (document.getElementById('inlandMode')?.value || '30').trim();
+    const extProcVal = (document.getElementById('customsProcedure')?.value || '4000').trim();
+    const natProcVal = (document.getElementById('customsProcedure000')?.value || '000').trim();
+    const paymentModeVal = document.getElementById('paymentMode')?.value ?? 'نقدا ';
+
+    const t = getItemsTotals();
+    const totalPkgsVal = parseFloat(document.getElementById('headerTotalPkgs')?.value) || t.totalPkgs || 0;
+    const totalFormsVal = Math.max(1, Math.ceil(currentItems.length / 3));
+    const totalForeignNum = (parseFloat(t.totalVal) || 0) + freight + insurance;
+    const totalNationalNum = totalForeignNum * rate;
+    const totalForeignVal = totalForeignNum.toFixed(2);
+    const totalNationalVal = totalNationalNum.toFixed(2);
+    const totalGrossVal = (parseFloat(t.totalGross) || 0).toFixed(1);
+
+    const renderCostBlock = (tag, zeroRate = '0.0', amountForeign = 0) => {
+      const fAmt = (parseFloat(amountForeign) || 0).toFixed(2);
+      const nAmt = ((parseFloat(amountForeign) || 0) * rate).toFixed(2);
+      return `<${tag}>
+<Amount_national_currency>${nAmt}</Amount_national_currency>
+<Amount_foreign_currency>${fAmt}</Amount_foreign_currency>
+<Currency_code/>
+<Currency_name>لا يوجد عملة اجنبية</Currency_name>
+<Currency_rate>${zeroRate}</Currency_rate>
+</${tag}>`;
+    };
+
+    const renderAttachedDocs = (it) => {
+      const docs = Array.isArray(it.attachedDocs) ? it.attachedDocs : [];
+      return docs.map((d) => {
+        const dtLine = hasVal(d.date) ? `
+<Attached_document_date>${esc(String(d.date).trim())}</Attached_document_date>` : '';
+        return `<Attached_documents>
+<Attached_document_code>${asEmpty(d.code)}</Attached_document_code>
+<Attached_document_reference>${hasVal(d.ref) ? esc(String(d.ref).trim()) : '-'}</Attached_document_reference>${dtLine}
+</Attached_documents>`;
+      }).join('\n');
+    };
+
+    const renderTaxLines = (it) => {
+      const lines = Array.isArray(it.taxLines) ? it.taxLines : [];
+      return Array.from({ length: 8 }, (_, idx) => {
+        const ln = lines[idx];
+        if (!ln || !hasVal(ln.code)) {
+          return `<Taxation_line>
+<Duty_tax_code>
+<null/>
+</Duty_tax_code>
+<Duty_tax_Base/>
+<Duty_tax_rate/>
+<Duty_tax_amount/>
+<Duty_tax_MP>
+<null/>
+</Duty_tax_MP>
+<Duty_tax_Type_of_calculation>
+<null/>
+</Duty_tax_Type_of_calculation>
+</Taxation_line>`;
+        }
+        return `<Taxation_line>
+<Duty_tax_code>${esc(String(ln.code).trim())}</Duty_tax_code>
+<Duty_tax_Base>${asEmpty(ln.base)}</Duty_tax_Base>
+<Duty_tax_rate>${asEmpty(ln.rate)}</Duty_tax_rate>
+<Duty_tax_amount>${asEmpty(ln.amount)}</Duty_tax_amount>
+<Duty_tax_MP>${asNull(ln.mp ?? '1')}</Duty_tax_MP>
+<Duty_tax_Type_of_calculation>${asNull(ln.calcType)}</Duty_tax_Type_of_calculation>
+</Taxation_line>`;
+      }).join('\n');
+    };
+
+    const itemsXml = currentItems.map((it) => {
+      const qtyNum = parseFloat(it.priceUnits ?? it.qty ?? 0) || 0;
+      const grossNum = parseFloat(it.grossWeight ?? 0) || 0;
+      const netNum = parseFloat(it.netWeight ?? 0) || 0;
+      const foreignNum = parseFloat(it.value ?? it.foreignAmount ?? 0) || 0;
+      const foreignAmt = foreignNum.toFixed(2);
+      const nationalNum = foreignNum * rate;
+      const nationalAmt = nationalNum.toFixed(2);
+      const cifNum = nationalNum;
+      const cifAmt = cifNum.toFixed(2);
+      const alphaCoeff = totalNationalNum > 0 ? (cifNum / totalNationalNum).toFixed(15) : '0';
+
+      const docsBlock = renderAttachedDocs(it);
+      const pkgCountNum = parseFloat(it.pkgs ?? it.pkgCount ?? 0) || 0;
+      const pkgKindCode = hasVal(it.pkgType ?? it.pkgCode) ? esc(it.pkgType ?? it.pkgCode) : 'PK';
+      const pkgKindName = hasVal(it.pkgName) ? esc(it.pkgName) : '';
+      const resolvedSupp = resolveSupplementaryUnits(it);
+      const suppCode = hasVal(it.suppUnitCode) ? esc(it.suppUnitCode) : 'KG';
+      const suppQty = hasVal(resolvedSupp) ? esc(String(resolvedSupp)) : (netNum > 0 ? netNum.toFixed(1) : '');
+      const descText = it.desc ?? it.description ?? '';
+      const unitTypeVal = getDirectPriceUnit(it);
+      const cleanHs = sanitizeHsCode(it.hsCode ?? it.hs);
+      const cleanOrig = String(it.origin ?? it.originCode ?? '').trim().toUpperCase();
+
+      return `<Item>${docsBlock ? '\n' + docsBlock : ''}
+<Packages>
+<Number_of_packages>${pkgCountNum.toFixed(1)}</Number_of_packages>
+<Marks1_of_packages>${hasVal(it.brand ?? it.marks1) ? esc(it.brand ?? it.marks1) : '-'}</Marks1_of_packages>
+<Marks2_of_packages>${hasVal(it.marks2) ? esc(it.marks2) : '-'}</Marks2_of_packages>
+<Kind_of_packages_code>${pkgKindCode}</Kind_of_packages_code>
+<Kind_of_packages_name>${pkgKindName}</Kind_of_packages_name>
+</Packages>
+<Price_units>
+<Number_of_price_units>${hasVal(it.priceUnits) ? esc(it.priceUnits) : (qtyNum > 0 ? esc(qtyNum) : '')}</Number_of_price_units>
+<price_unit_code>${asNull(unitTypeVal || it.priceUnitCode || it.unitCode)}</price_unit_code>
+<price_unit_name>${asEmpty(it.priceUnitName)}</price_unit_name>
+</Price_units>
+<IncoTerms>
+<Code>${asEmpty(it.incoterms ?? deliveryTermsVal)}</Code>
+<Place>${asEmpty(it.incotermsPlace)}</Place>
+</IncoTerms>
+<Tarification>
+<Tarification_data>
+<null/>
+</Tarification_data>
+<HScode>
+<Commodity_code>${asEmpty(cleanHs)}</Commodity_code>
+<Precision_1>${asEmpty(it.precision1 ?? natProcVal)}</Precision_1>
+<Precision_2>${asNull(it.precision2)}</Precision_2>
+<Precision_3>${asNull(it.precision3)}</Precision_3>
+<Precision_4>${asNull(it.precision4)}</Precision_4>
+<barcode>${asNull(it.barcode)}</barcode>
+</HScode>
+<Preference_code/>
+<Extended_customs_procedure>${asEmpty(it.extProc ?? extProcVal)}</Extended_customs_procedure>
+<National_customs_procedure>${asEmpty(it.natProc ?? natProcVal)}</National_customs_procedure>
+<Quota_code>${asNull(it.quotaCode)}</Quota_code>
+<Quota>
+<QuotaCode/>
+<QuotaId/>
+<QuotaItem>
+<ItmNbr/>
+</QuotaItem>
+</Quota>
+<Supplementary_unit>
+<Suppplementary_unit_code>${suppCode}</Suppplementary_unit_code>
+<Suppplementary_unit_name>${asNull(unitTypeVal || it.suppUnitName)}</Suppplementary_unit_name>
+<Suppplementary_unit_quantity>${suppQty}</Suppplementary_unit_quantity>
+</Supplementary_unit>
+<Supplementary_unit>
+<Suppplementary_unit_code>
+<null/>
+</Suppplementary_unit_code>
+<Suppplementary_unit_name/>
+<Suppplementary_unit_quantity/>
+</Supplementary_unit>
+<Supplementary_unit>
+<Suppplementary_unit_code>
+<null/>
+</Suppplementary_unit_code>
+<Suppplementary_unit_name/>
+<Suppplementary_unit_quantity/>
+</Supplementary_unit>
+<Item_price>${asEmpty(it.itemPrice ?? foreignAmt)}</Item_price>
+<Valuation_method_code>${asEmpty(it.valuationMethod)}</Valuation_method_code>
+<Value_item>${asEmpty(it.valueItem ?? '0.00+0.00+0.00+0.00-0.00')}</Value_item>
+<Attached_doc_item>${asEmpty(it.attachedDocItem)}</Attached_doc_item>
+<A.I._code>
+<null/>
+</A.I._code>
+</Tarification>
+<write_off_unit>
+<write_off_unit_code>
+<null/>
+</write_off_unit_code>
+<write_off_unit_qty>${asEmpty(it.writeOffQty)}</write_off_unit_qty>
+</write_off_unit>
+<Goods_description>
+<Country_of_origin_code>${asEmpty(cleanOrig)}</Country_of_origin_code>
+<Country_of_origin_region>${asNull(it.originRegion)}</Country_of_origin_region>
+<Description_of_goods>${asEmpty(descText)}</Description_of_goods>
+<Commercial_Description>${asEmpty(it.commercialDesc ?? descText)}</Commercial_Description>
+</Goods_description>
+<Previous_doc>
+<Summary_declaration>${hasVal(it.prevSummaryDecl) ? esc(it.prevSummaryDecl) : '-'}</Summary_declaration>
+<Summary_declaration_sl>${asNull(it.prevSummaryDeclSl)}</Summary_declaration_sl>
+<Previous_document_reference>${asEmpty(it.prevDocRef)}</Previous_document_reference>
+<Previous_warehouse_code>${asNull(it.prevWarehouseCode)}</Previous_warehouse_code>
+</Previous_doc>
+<Licence_number>${asNull(it.licenceNumber)}</Licence_number>
+<Amount_deducted_from_licence/>
+<Quantity_deducted_from_licence/>
+<Free_text_1>${asNull(it.freeText1)}</Free_text_1>
+<Free_text_2>${asNull(it.freeText2)}</Free_text_2>
+<Taxation>
+<Item_taxes_amount>${asEmpty(it.itemTaxesAmount ?? '0.0')}</Item_taxes_amount>
+<Item_taxes_guaranted_amount/>
+<Item_taxes_mode_of_payment>${asEmpty(it.taxModeOfPayment ?? '1')}</Item_taxes_mode_of_payment>
+<Counter_of_normal_mode_of_payment/>
+<Displayed_item_taxes_amount/>
+${renderTaxLines(it)}
+</Taxation>
+<Valuation_item>
+<Weight_itm>
+<Gross_weight_itm>${grossNum.toFixed(1)}</Gross_weight_itm>
+<Net_weight_itm>${netNum.toFixed(1)}</Net_weight_itm>
+</Weight_itm>
+<Total_cost_itm>${asEmpty(it.totalCostItem ?? '0.00')}</Total_cost_itm>
+<Total_CIF_itm>${cifAmt}</Total_CIF_itm>
+<Rate_of_adjustement>${asEmpty(it.rateOfAdjustment ?? '1.0')}</Rate_of_adjustement>
+<Statistical_value>${asEmpty(it.statisticalValue ?? `${nationalAmt}000000`)}</Statistical_value>
+<Alpha_coeficient_of_apportionment>${alphaCoeff}</Alpha_coeficient_of_apportionment>
+<Item_Invoice>
+<Amount_national_currency>${nationalAmt}</Amount_national_currency>
+<Amount_foreign_currency>${foreignAmt}</Amount_foreign_currency>
+<Currency_code>${asEmpty(it.currencyCode ?? currency)}</Currency_code>
+<Currency_name>${asNull(it.currencyName)}</Currency_name>
+<Currency_rate>${asEmpty(it.currencyRate ?? rate)}</Currency_rate>
+</Item_Invoice>
+${renderCostBlock('item_external_freight', '0.0', 0)}
+${renderCostBlock('item_internal_freight', '0.0', 0)}
+${renderCostBlock('item_insurance', '0', 0)}
+${renderCostBlock('item_other_cost', '0.0', 0)}
+${renderCostBlock('item_deduction', '0', 0)}
+<Market_valuer>
+<Rate/>
+<Currency_code>
+<null/>
+</Currency_code>
+<Currency_amount/>
+<Basis_description>
+<null/>
+</Basis_description>
+<Basis_amount/>
+</Market_valuer>
+</Valuation_item>
+</Item>`;
+    }).join('\n');
+
+    const xml = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<ASYCUDA>
+<Export_release>
+<Date_of_exit/>
+<Time_of_exit/>
+<Actual_office_of_exit_code>
+<null/>
+</Actual_office_of_exit_code>
+<Actual_office_of_exit_name>
+<null/>
+</Actual_office_of_exit_name>
+<Exit_reference>
+<null/>
+</Exit_reference>
+<Comments>
+<null/>
+</Comments>
+</Export_release>
+<Assessment_notice>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+<Item_tax_total/>
+</Assessment_notice>
+<Global_taxes>
+<Global_tax_item/>
+<Global_tax_item/>
+<Global_tax_item/>
+<Global_tax_item/>
+<Global_tax_item/>
+<Global_tax_item/>
+<Global_tax_item/>
+<Global_tax_item/>
+</Global_taxes>
+<Property>
+<Sad_flow>${esc(sadFlow)}</Sad_flow>
+<Forms>
+<Number_of_the_form>1</Number_of_the_form>
+<Total_number_of_forms>${esc(totalFormsVal)}</Total_number_of_forms>
+</Forms>
+<Nbers>
+<Number_of_loading_lists>1</Number_of_loading_lists>
+<Total_number_of_items>${esc(currentItems.length)}</Total_number_of_items>
+<Total_number_of_packages>${esc(totalPkgsVal)}</Total_number_of_packages>
+</Nbers>
+<Place_of_declaration>
+<null/>
+</Place_of_declaration>
+<Date_of_declaration/>
+<Selected_page>1</Selected_page>
+</Property>
+<Identification>
+<Office_segment>
+<Customs_clearance_office_code>${esc(office)}</Customs_clearance_office_code>
+<Customs_Clearance_office_name>${esc(officeNameVal)}</Customs_Clearance_office_name>
+</Office_segment>
+<Type>
+<Type_of_declaration>${esc(typeOfDecl)}</Type_of_declaration>
+<Declaration_gen_procedure_code>${esc(declGenProc)}</Declaration_gen_procedure_code>
+<Type_of_transit_document>
+<null/>
+</Type_of_transit_document>
+</Type>
+<Manifest_reference_number>${asEmpty(manifest)}</Manifest_reference_number>
+<Registration>
+<Serial_number>
+<null/>
+</Serial_number>
+<Number/>
+<Date/>
+</Registration>
+<Assessment>
+<Serial_number>
+<null/>
+</Serial_number>
+<Number/>
+<Date/>
+</Assessment>
+<receipt>
+<Serial_number>
+<null/>
+</Serial_number>
+<Number/>
+<Date/>
+</receipt>
+</Identification>
+<Traders>
+<Exporter>
+<Exporter_code>
+<null/>
+</Exporter_code>
+<Exporter_name>-</Exporter_name>
+</Exporter>
+<Consignee>
+<Consignee_code>${asEmpty(importer)}</Consignee_code>
+<Consignee_name/>
+</Consignee>
+<Financial>
+<Financial_code>${asEmpty(importer)}</Financial_code>
+<Financial_name/>
+</Financial>
+</Traders>
+<Declarant>
+<Declarant_code>${asEmpty(declarant)}</Declarant_code>
+<Declarant_name/>
+<Declarant_representative>
+<null/>
+</Declarant_representative>
+<Reference>
+<Number>${asEmpty(declarantRefVal || refNo)}</Number>
+</Reference>
+</Declarant>
+<General_information>
+<Country>
+<Country_first_destination>${asEmpty(destCountryRaw || 'XX')}</Country_first_destination>
+<Trading_country/>
+<Export>
+<Export_country_code>${asEmpty(exportCountryRaw || 'XX')}</Export_country_code>
+<Export_country_name>${esc(exportCountryName)}</Export_country_name>
+<Export_country_region/>
+</Export>
+<Destination>
+<Destination_country_code>
+<null/>
+</Destination_country_code>
+<Destination_country_name>
+<null/>
+</Destination_country_name>
+<Destination_country_region/>
+</Destination>
+<Country_of_origin_name>${esc(originSummaryName)}</Country_of_origin_name>
+</Country>
+<Value_details>0.0</Value_details>
+<CAP/>
+<Additional_information>
+<null/>
+</Additional_information>
+<Comments_free_text>
+<null/>
+</Comments_free_text>
+</General_information>
+<Transport>
+<Means_of_transport>
+<Departure_arrival_information>
+<Identity>${asEmpty(transportId)}</Identity>
+<Nationality>${asEmpty(transportNat)}</Nationality>
+</Departure_arrival_information>
+<Border_information>
+<Identity/>
+<Nationality/>
+<Mode>${asEmpty(entryModeVal)}</Mode>
+</Border_information>
+<Inland_mode_of_transport>${asEmpty(inlandModeVal)}</Inland_mode_of_transport>
+</Means_of_transport>
+<Container_flag>false</Container_flag>
+<Delivery_terms>
+<Code>${asEmpty(deliveryTermsVal)}</Code>
+<Place/>
+<Situation/>
+</Delivery_terms>
+<Border_office>
+<Code>${asEmpty(borderCodeVal)}</Code>
+<Name>${asEmpty(borderNameVal)}</Name>
+</Border_office>
+<Place_of_loading>
+<Code>
+<null/>
+</Code>
+<Name>
+<null/>
+</Name>
+<Country/>
+</Place_of_loading>
+<Location_of_goods>
+<null/>
+</Location_of_goods>
+</Transport>
+<Financial>
+<Financial_transaction>
+<code1>
+<null/>
+</code1>
+<code2>
+<null/>
+</code2>
+</Financial_transaction>
+<Bank>
+<Code>
+<null/>
+</Code>
+<Name>
+<null/>
+</Name>
+<Branch/>
+<Reference/>
+</Bank>
+<Terms>
+<Code>
+<null/>
+</Code>
+<Description>
+<null/>
+</Description>
+</Terms>
+<Total_invoice/>
+<Deffered_payment_reference/>
+<Mode_of_payment>${esc(paymentModeVal)}</Mode_of_payment>
+<Amounts>
+<Total_manual_taxes/>
+<Global_taxes>0.0</Global_taxes>
+<Totals_taxes>0.0</Totals_taxes>
+</Amounts>
+<Guarantee>
+<Name>
+<null/>
+</Name>
+<Amount>0.0</Amount>
+<Date/>
+<Excluded_country>
+<Code>
+<null/>
+</Code>
+<Name>
+<null/>
+</Name>
+</Excluded_country>
+</Guarantee>
+</Financial>
+<Warehouse>
+<Identification/>
+<Delay/>
+</Warehouse>
+<Transit>
+<Principal>
+<Code>
+<null/>
+</Code>
+<Name>
+<null/>
+</Name>
+<Representative>
+<null/>
+</Representative>
+</Principal>
+<Signature>
+<Place>
+<null/>
+</Place>
+<Date/>
+</Signature>
+<Destination>
+<Office>
+<null/>
+</Office>
+<Country>
+<null/>
+</Country>
+</Destination>
+<Seals>
+<Number/>
+<Identity>
+<null/>
+</Identity>
+</Seals>
+<Result_of_control/>
+<Time_limit/>
+<Officer_name>
+<null/>
+</Officer_name>
+</Transit>
+<Valuation>
+<Calculation_working_mode>0</Calculation_working_mode>
+<Weight>
+<Gross_weight>${totalGrossVal}</Gross_weight>
+</Weight>
+<Total_cost>0.0</Total_cost>
+<Total_CIF>${totalNationalVal}</Total_CIF>
+<Gs_Invoice>
+<Amount_national_currency>${totalNationalVal}</Amount_national_currency>
+<Amount_foreign_currency>${totalForeignVal}</Amount_foreign_currency>
+<Currency_code>${esc(currency)}</Currency_code>
+<Currency_name>
+<null/>
+</Currency_name>
+<Currency_rate>${esc(rate)}</Currency_rate>
+</Gs_Invoice>
+${renderCostBlock('Gs_external_freight', '0', freight)}
+${renderCostBlock('Gs_internal_freight', '0', 0)}
+${renderCostBlock('Gs_insurance', '0', insurance)}
+${renderCostBlock('Gs_other_cost', '0', 0)}
+${renderCostBlock('Gs_deduction', '0', 0)}
+<Total>
+<Total_invoice>${totalForeignVal}</Total_invoice>
+<Total_weight>${totalGrossVal}</Total_weight>
+</Total>
+</Valuation>
+${itemsXml}
+</ASYCUDA>`;
+
+    let fileName = document.getElementById('outputFileName')?.value.trim() || 'ASYCUDA_Declaration';
+    if (!fileName.toLowerCase().endsWith('.xml')) fileName += '.xml';
+
+    const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showBanner(`✅ تم إنشاء وتنزيل ملف <strong>${esc(fileName)}</strong> بنجاح (${currentItems.length} صنف) بتوافق كامل مع أسيكودا.`, false);
+  }
+
+  function openHsHelper() {
+    filterHsList();
+    document.getElementById('hsModal').classList.add('show');
+  }
+
+  function filterHsList() {
+    const q = document.getElementById('hsSearchInput').value.trim().toLowerCase();
+    const list = document.getElementById('hsResultsList');
+    list.innerHTML = '';
+    Object.entries(HS_TAG_REGISTRY)
+      .filter(([code, info]) => code.includes(q) || info.name.toLowerCase().includes(q) || info.tag.toLowerCase().includes(q))
+      .forEach(([code, info]) => {
+        const btn = document.createElement('button');
+        btn.className = 'pill-btn';
+        btn.style.justifyContent = 'space-between';
+        btn.innerHTML = `<span style="text-align:right; font-size:12px;">${escXml(info.name)} <span class="tag-badge">${escXml(info.tag)}</span></span><strong style="color:var(--navy);">${escXml(code)}</strong>`;
+        btn.onclick = () => {
+          if (items.length === 0) addNewItemRow();
+          const last = items[items.length - 1];
+          last.hsCode = code;
+          last.hsTag = info.tag;
+          last.priceUnitType = info.tag;
+          last.suppUnits = resolveSupplementaryUnits(last);
+          if (!last.desc) last.desc = info.name;
+          renderAllViews();
+          document.getElementById('hsModal').classList.remove('show');
+        };
+        list.appendChild(btn);
+      });
+  }
+
+  function switchMainTab(tab) {
+    document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.getElementById(`nav-${tab}`).classList.add('active');
+    recalculateAll();
+  }
+
+  function escAttr(str) {
+    return String(str ?? '').replace(/"/g, '&quot;');
+  }
+</script>
+
+<datalist id="customsOfficesDatalist">
+  <option value="1201">مكتب جمارك ورقابة ذمار</option>
+  <option value="0304">مكتب جمارك و رقابة صنعاء</option>
+  <option value="0309">مركز نهم الجمركي</option>
+  <option value="0401">جمرك ميناء عدن</option>
+  <option value="0406">جمرك المنطقة الحرة</option>
+  <option value="0507">مركز الراهدة الجمركي</option>
+  <option value="0602">جمرك ميناء المكلا</option>
+  <option value="0702">جمرك ميناء الحديدة</option>
+  <option value="0706">جمرك ميناء الصليف</option>
+  <option value="1402">جمرك شحن</option>
+  <option value="1605">مركز جمارك عفار</option>
+  <option value="1903">مركز الحزم الجمركي</option>
+  <option value="6602">جمرك الوديعة</option>
+  <option value="0710">مركز الجاد الجمركي</option>
+</datalist>
+<datalist id="declarationTypesDatalist">
+  <option value="IM4">وارد للاستهلاك</option>
+  <option value="IM7">إيداع / مستودع جمركي</option>
+  <option value="IM5">إدخال مؤقت</option>
+  <option value="EX1">صادر نهائي</option>
+  <option value="TR8">ترانزيت</option>
+</datalist>
+<datalist id="worldCountriesDatalist"></datalist>
+</body>
+</html>
